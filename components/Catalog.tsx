@@ -26,7 +26,7 @@ export default function Catalog({ onNavigate }: CatalogProps) {
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
-      const data = await fetchMetadataTemplate();
+      const data = await fetchMetadataTemplate("Catalog");
       if (isMounted && data) {
         setMetadata(data);
       }

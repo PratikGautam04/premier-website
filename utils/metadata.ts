@@ -161,9 +161,10 @@ export function getSection(
 
 /**
  * Fetches the metadata template from the ECOM Admin API using configured parameters.
+ * Supports querying by template/page key (e.g. "About", "Home").
  * Gracefully returns null if the API fails or metadata template is not yet found.
  */
-export async function fetchMetadataTemplate(): Promise<MetadataValues | null> {
+export async function fetchMetadataTemplate(pageKey?: string): Promise<MetadataValues | null> {
   try {
     const url = new URL(API_CONFIG.BASE_URL + API_CONFIG.METADATA_VALUES_ENDPOINT);
     url.searchParams.set("groupCompanyId", API_CONFIG.GROUP_COMPANY_ID);
@@ -183,11 +184,23 @@ export async function fetchMetadataTemplate(): Promise<MetadataValues | null> {
       return null;
     }
 
-    // Match exact configured key, then check substring, then fallback to first item
-    const targetKey = API_CONFIG.METADATA_KEY.toLowerCase();
+    // Determine target key: explicit pageKey first, then detect from URL if client-side, then fallback
+    let requestedKey = pageKey;
+    if (!requestedKey && typeof window !== "undefined") {
+      const path = (window.location.pathname + window.location.search).toLowerCase();
+      if (path.includes("about")) requestedKey = "About";
+      else if (path.includes("catalog")) requestedKey = "Catalog";
+      else if (path.includes("contact")) requestedKey = "Contact";
+      else requestedKey = "Home";
+    }
+
+    const norm = (k?: string) => normalizeKey(k);
+
     const matched =
-      data.find((item) => item?.metadataKey?.toLowerCase() === targetKey) ||
-      data.find((item) => item?.metadataKey?.toLowerCase().includes("premier")) ||
+      (requestedKey && data.find((item) => norm(item?.metadataKey) === norm(requestedKey))) ||
+      data.find((item) => norm(item?.metadataKey) === norm(API_CONFIG.METADATA_KEY)) ||
+      (requestedKey && data.find((item) => norm(item?.metadataKey).includes(norm(requestedKey)))) ||
+      data.find((item) => norm(item?.metadataKey).includes("premier")) ||
       data[0];
 
     return matched?.metadataValues || null;

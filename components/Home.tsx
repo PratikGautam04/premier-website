@@ -43,7 +43,7 @@ export default function Home({ onNavigate }: HomeProps) {
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
-      const data = await fetchMetadataTemplate();
+      const data = await fetchMetadataTemplate("Home");
       if (isMounted && data) {
         setMetadata(data);
       }

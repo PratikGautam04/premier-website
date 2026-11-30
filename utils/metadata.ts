@@ -1,16 +1,12 @@
 import { MetadataField, CardItem, MetadataValues, WebTemplate } from "../types/metadata";
 import { API_CONFIG } from "../config/api";
 
-/**
- * Normalizes a key name for fuzzy matching (removes whitespace, underscores, dashes, and converts to lowercase).
- */
+/* Normalizes a key name for fuzzy matching (removes whitespace, underscores, dashes, and converts to lowercase).*/
 export const normalizeKey = (key?: string): string => {
   return (key || "").toLowerCase().replace(/[\s_-]/g, "");
 };
 
-/**
- * Finds a metadata field by its keyName (supports multiple candidate keys and normalized fuzzy matching).
- */
+/*Finds a metadata field by its keyName (supports multiple candidate keys and normalized fuzzy matching).*/
 export function getField(
   fields?: MetadataField[],
   ...candidateKeys: string[]
@@ -24,10 +20,6 @@ export function getField(
     return targetKeys.includes(k);
   });
 }
-
-/**
- * Extracts the trimmed string response of a field if present.
- */
 export function getFieldValue(
   fields?: MetadataField[],
   ...candidateKeys: string[]
@@ -42,10 +34,6 @@ export function getFieldValue(
   }
   return undefined;
 }
-
-/**
- * Parses button response text which may contain a label or optionally a "LABEL | URL" or "LABEL-#url" pair.
- */
 export function parseButtonValue(
   buttonValue?: string,
   defaultText = "",
@@ -85,11 +73,6 @@ export function parseButtonValue(
     link: defaultLink,
   };
 }
-
-/**
- * Extracts card items from a card field.
- * Handles cardJson as an array of objects with fields array or direct attributes.
- */
 export function getCardJsonData<T = Record<string, string>>(
   field?: MetadataField
 ): T[] {
@@ -141,9 +124,7 @@ export function getCardJsonData<T = Record<string, string>>(
   });
 }
 
-/**
- * Extracts section fields by section name, supporting fuzzy key matching (spaces vs underscores).
- */
+/* Extracts section fields by section name, supporting fuzzy key matching (spaces vs underscores).*/
 export function getSection(
   metadataValues?: Record<string, any> | null,
   ...sectionNames: string[]
@@ -190,12 +171,6 @@ async function fetchAllTemplates(): Promise<WebTemplate[] | null> {
   return cachedTemplatesPromise;
 }
 
-/**
- * Fetches the metadata template from the ECOM Admin API using configured parameters.
- * Supports querying by template/page key (e.g. "About", "Home").
- * Reuses the single in-memory network fetch to avoid duplicate requests.
- * Gracefully returns null if the API fails or metadata template is not yet found.
- */
 export async function fetchMetadataTemplate(pageKey?: string): Promise<MetadataValues | null> {
   try {
     const data = await fetchAllTemplates();

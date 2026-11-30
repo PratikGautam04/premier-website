@@ -19,19 +19,12 @@ import {
 } from "lucide-react";
 import { collections as defaultCollections, CollectionItem } from "@/data/collections";
 import { MetadataValues } from "@/types/metadata";
-import {
-  fetchMetadataTemplate,
-  getSection,
-  getField,
-  getFieldValue,
-  getCardJsonData,
-} from "@/utils/metadata";
+import {fetchMetadataTemplate,getSection, getField,getFieldValue,getCardJsonData} from "@/utils/metadata";
 
 interface CollectionsProps {
   collectionId?: string;
   onNavigate?: (page: string, id?: string) => void;
 }
-
 // Convert CSS custom properties string (e.g. "--s:7;--ar:7/6") into React style object
 function parseFigureStyle(styleStr: string): React.CSSProperties {
   const styleObj: Record<string, string> = {};
@@ -44,7 +37,6 @@ function parseFigureStyle(styleStr: string): React.CSSProperties {
   });
   return styleObj as React.CSSProperties;
 }
-
 // Map each feature title to its authentic SVG/Lucide icon matching the HTML references
 function renderFeatIcon(title: string) {
   const lower = title.toLowerCase();
@@ -164,9 +156,7 @@ export default function Collections({
   collectionId = "hybrid-lam",
   onNavigate,
 }: CollectionsProps) {
-  // -----------------------------------------------------------------
   // 1. Metadata State & Fetching
-  // -----------------------------------------------------------------
   const [metadata, setMetadata] = useState<MetadataValues | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
 
@@ -188,9 +178,7 @@ export default function Collections({
     };
   }, []);
 
-  // -----------------------------------------------------------------
   // 2. Active Collection Data Resolution
-  // -----------------------------------------------------------------
   const current: CollectionItem = useMemo(() => {
     const cleanId = (collectionId || "hybrid-lam").replace(/^collection-/, "").toLowerCase();
     const found = defaultCollections.find(
@@ -231,9 +219,7 @@ export default function Collections({
     [current.id]
   );
 
-  // -----------------------------------------------------------------
   // 3. Dynamic SEO Title & Meta Description
-  // -----------------------------------------------------------------
   useEffect(() => {
     document.title = `Premier ${current.name} | Premier`;
 

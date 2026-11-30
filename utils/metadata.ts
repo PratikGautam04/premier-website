@@ -159,30 +159,47 @@ export function getSection(
   return undefined;
 }
 
+let cachedTemplatesPromise: Promise<WebTemplate[] | null> | null = null;
+
+async function fetchAllTemplates(): Promise<WebTemplate[] | null> {
+  if (cachedTemplatesPromise) return cachedTemplatesPromise;
+
+  cachedTemplatesPromise = (async () => {
+    try {
+      const url = new URL(API_CONFIG.BASE_URL + API_CONFIG.METADATA_VALUES_ENDPOINT);
+      url.searchParams.set("groupCompanyId", API_CONFIG.GROUP_COMPANY_ID);
+
+      const response = await fetch(url.toString(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        console.warn(`[Metadata] API returned status ${response.status}`);
+        return null;
+      }
+
+      const data: WebTemplate[] = await response.json();
+      return Array.isArray(data) && data.length > 0 ? data : null;
+    } catch (error) {
+      console.warn("[Metadata] Could not fetch remote metadata, using default content:", error);
+      return null;
+    }
+  })();
+
+  return cachedTemplatesPromise;
+}
+
 /**
  * Fetches the metadata template from the ECOM Admin API using configured parameters.
  * Supports querying by template/page key (e.g. "About", "Home").
+ * Reuses the single in-memory network fetch to avoid duplicate requests.
  * Gracefully returns null if the API fails or metadata template is not yet found.
  */
 export async function fetchMetadataTemplate(pageKey?: string): Promise<MetadataValues | null> {
   try {
-    const url = new URL(API_CONFIG.BASE_URL + API_CONFIG.METADATA_VALUES_ENDPOINT);
-    url.searchParams.set("groupCompanyId", API_CONFIG.GROUP_COMPANY_ID);
-
-    const response = await fetch(url.toString(), {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      console.warn(`[Metadata] API returned status ${response.status}`);
-      return null;
-    }
-
-    const data: WebTemplate[] = await response.json();
-    if (!Array.isArray(data) || data.length === 0) {
-      return null;
-    }
+    const data = await fetchAllTemplates();
+    if (!data) return null;
 
     // Determine target key: explicit pageKey first, then detect from URL if client-side, then fallback
     let requestedKey = pageKey;
@@ -205,7 +222,7 @@ export async function fetchMetadataTemplate(pageKey?: string): Promise<MetadataV
 
     return matched?.metadataValues || null;
   } catch (error) {
-    console.warn("[Metadata] Could not fetch remote metadata, using default content:", error);
+    console.warn("[Metadata] Could not resolve metadata template:", error);
     return null;
   }
 }

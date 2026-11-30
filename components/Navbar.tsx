@@ -127,11 +127,11 @@ export default function Navbar({
             </div>
 
             <a
-              href="/catalog"
-              aria-current={currentPage === "catalog" ? "page" : undefined}
+              href="/catalogue"
+              aria-current={currentPage === "catalogue" || currentPage === "catalog" ? "page" : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                handleNav("catalog");
+                handleNav("catalogue");
               }}
             >
               Catalogue
@@ -202,10 +202,10 @@ export default function Navbar({
             About us
           </a>
           <a
-            href="/catalog"
+            href="/catalogue"
             onClick={(e) => {
               e.preventDefault();
-              handleNav("catalog");
+              handleNav("catalogue");
             }}
           >
             Catalogue

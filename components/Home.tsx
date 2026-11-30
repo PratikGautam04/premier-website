@@ -14,12 +14,11 @@ import {
   Eye,
   Play,
   X,
-  Phone,
-  Mail,
-  MapPin,
 } from "lucide-react";
 import { collections as defaultCollections } from "@/data/collections";
 import HomeScrollAnimation from "@/components/HomeScrollAnimation";
+import Statistics from "@/components/Statistics";
+import CTA from "@/components/CTA";
 import { MetadataValues } from "@/types/metadata";
 import {
   fetchMetadataTemplate,
@@ -28,6 +27,7 @@ import {
   getFieldValue,
   getCardJsonData,
   parseButtonValue,
+  normalizeKey,
 } from "@/utils/metadata";
 
 interface HomeProps {
@@ -56,118 +56,25 @@ export default function Home({ onNavigate }: HomeProps) {
 
   // SEO metadata synchronization
   useEffect(() => {
-    if (!metadata) return;
-    const seoSection = getSection(metadata, "seo_metadata", "seo");
-    const metaTitle = getFieldValue(seoSection, "meta_title", "title", "page_title");
-    const metaDesc = getFieldValue(seoSection, "meta_description", "description");
+    const seoSection = metadata ? getSection(metadata, "seo_metadata", "seo") : undefined;
+    const metaTitle = getFieldValue(seoSection, "meta_title", "title", "page_title") || "Premier Laminates";
+    const metaDesc =
+      getFieldValue(seoSection, "meta_description", "description") ||
+      "Premier makes premium laminate collections for homes and commercial spaces: Hybrid Lam, Versace 6H, Imazica, Jutex, Cork Versace, Sofitek Panels, Ubuntu and Fluted Acrylic.";
 
-    if (metaTitle) {
-      document.title = metaTitle;
+    document.title = metaTitle;
+
+    let metaTag = document.querySelector('meta[name="description"]');
+    if (!metaTag) {
+      metaTag = document.createElement("meta");
+      metaTag.setAttribute("name", "description");
+      document.head.appendChild(metaTag);
     }
-    if (metaDesc) {
-      let metaTag = document.querySelector('meta[name="description"]');
-      if (!metaTag) {
-        metaTag = document.createElement("meta");
-        metaTag.setAttribute("name", "description");
-        document.head.appendChild(metaTag);
-      }
-      metaTag.setAttribute("content", metaDesc);
-    }
+    metaTag.setAttribute("content", metaDesc);
   }, [metadata]);
 
   // -----------------------------------------------------------------
-  // 2. Statistics Counter State & Animation
-  // -----------------------------------------------------------------
-  const statsSection = useMemo(
-  () => getSection(metadata, "statistics", "stats", "stats_section"),
-  [metadata]
-);
-
-const statsCardField = useMemo(
-  () => getField(statsSection, "items"),
-  [statsSection]
-);
-
-const statsCardData = useMemo(
-  () => getCardJsonData<Record<string, string>>(statsCardField),
-  [statsCardField]
-);
-
-const statsData = useMemo(() => {
-  if (statsCardData && statsCardData.length > 0) {
-    return statsCardData.map((item) => {
-      const number = item.number || "0";
-      const target = parseInt(number.replace(/\D/g, ""), 10) || 0;
-      const suffix = item.suffix || "+";
-      const label = item.label || "Items";
-
-      return {
-        target,
-        suffix,
-        label,
-      };
-    });
-  }
-
-  return [
-    { target: 300, suffix: "+", label: "Designs" },
-    { target: 500, suffix: "+", label: "Dealers" },
-    { target: 12, suffix: "+", label: "Collections" },
-    { target: 10, suffix: "k+", label: "Sq ft warehouse" },
-  ];
-}, [statsCardData]);
-
-const [statsInView, setStatsInView] = useState(false);
-const statsRef = useRef<HTMLDivElement>(null);
-const [counts, setCounts] = useState(statsData.map(() => 0));
-
-useEffect(() => {
-  setCounts(statsData.map(() => 0));
-}, [statsData]);
-
-useEffect(() => {
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) {
-        setStatsInView(true);
-        observer.disconnect();
-      }
-    },
-    { threshold: 0.3 }
-  );
-
-  if (statsRef.current) {
-    observer.observe(statsRef.current);
-  }
-
-  return () => observer.disconnect();
-}, []);
-
-useEffect(() => {
-  if (!statsInView) return;
-
-  const duration = 1600;
-  const startTime = performance.now();
-
-  const animate = (time: number) => {
-    const elapsed = time - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const ease = 1 - Math.pow(1 - progress, 4);
-
-    setCounts(
-      statsData.map((stat) => Math.round(stat.target * ease))
-    );
-
-    if (progress < 1) {
-      requestAnimationFrame(animate);
-    }
-  };
-
-  requestAnimationFrame(animate);
-}, [statsInView, statsData]);
-
-  // -----------------------------------------------------------------
-  // 3. Video Modal State
+  // 2. Video Modal State
   // -----------------------------------------------------------------
   const [videoModal, setVideoModal] = useState<{
     open: boolean;
@@ -220,7 +127,7 @@ useEffect(() => {
     "A grandeur of collection is ready to be explored with unmatched innovation for your premium residence and commercial spaces.";
 
   const heroBtn1 = {text:getFieldValue(heroSection,"primary_button_text") || "Explore collections",link: "#collections",};
-const heroBtn2 = {text:getFieldValue( heroSection,"secondary_button_text") || "Download catalogue",link: "catalog",};
+const heroBtn2 = {text:getFieldValue( heroSection,"secondary_button_text") || "Download catalogue",link: "catalogue",};
 
   const heroImages = useMemo(() => {
     const img1 = getFieldValue(heroSection, "image_1", "hero_image_1", "image") || "/img/interior.jpg";
@@ -330,33 +237,144 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
   );
   const collectionsCardData = getCardJsonData<Record<string, string>>(collectionsCardField);
 
+  // Predefined background/color mapping for metadata values
+  const COLLECTION_BACKGROUND_MAP: Record<string, string> = useMemo(
+    () => ({
+      green: "linear-gradient(135deg, #00754B, #003F2D)",
+      blue: "linear-gradient(135deg, #1A2490, #07126E)",
+      olive: "linear-gradient(135deg, #4C513A, #2B2F20)",
+      teal: "linear-gradient(135deg, #1F8582, #0F5B63)",
+      brown: "linear-gradient(135deg, #6B5232, #33271A)",
+      red: "linear-gradient(135deg, #8E2A15, #4D1609)",
+      rust: "linear-gradient(135deg, #8E2A15, #4D1609)",
+      charcoal: "linear-gradient(135deg, #2C2F3B, #14161F)",
+      slate: "linear-gradient(135deg, #2C2F3B, #14161F)",
+      dark: "linear-gradient(135deg, #2C2F3B, #14161F)",
+      beige: "linear-gradient(135deg, #8E7A68, #4A3E34)",
+      cream: "linear-gradient(135deg, #8E7A68, #4A3E34)",
+      warm: "linear-gradient(135deg, #9A6A58, #3B5B5F)",
+    }),
+    []
+  );
+
+  const resolveBackground = (bgValue?: string, fallback = "linear-gradient(135deg, #9A6A58, #3B5B5F)"): string => {
+    if (!bgValue || typeof bgValue !== "string" || !bgValue.trim()) {
+      return fallback;
+    }
+    const clean = bgValue.trim();
+    const lower = clean.toLowerCase();
+
+    // 1. Check known color map
+    if (COLLECTION_BACKGROUND_MAP[lower]) {
+      return COLLECTION_BACKGROUND_MAP[lower];
+    }
+
+    // 2. Check if already CSS gradient, hex, rgb, or hsl
+    if (
+      clean.startsWith("#") ||
+      clean.startsWith("rgb") ||
+      clean.startsWith("hsl") ||
+      clean.includes("gradient")
+    ) {
+      return clean;
+    }
+
+    // 3. Fallback to using the color keyword directly (e.g. valid CSS color name)
+    return clean;
+  };
+
   const dynamicCollections = useMemo(() => {
     if (collectionsCardData && collectionsCardData.length > 0) {
-      return collectionsCardData.map((item, index) => {
-        const id =
-          item.id || item.slug || (item.name ? item.name.toLowerCase().replace(/\s+/g, "-") : `collection-${index}`);
-        return {
-          id,
-          name: item.name || item.title || `Collection ${index + 1}`,
-          tagline: item.tagline || item.subtitle || "",
-          description: item.description || item.desc || "",
-          coverImage:
-            item.image || item.coverImage || item.cover_image || "/img/cover-hybrid-lam.jpg",
-          bgGradient:
+      // Merge with defaultCollections so all 8 cards remain intact while applying metadata
+      const merged = defaultCollections.map((base) => {
+        const metaMatch = collectionsCardData.find(
+          (m) =>
+            normalizeKey(m.id) === normalizeKey(base.id) ||
+            normalizeKey(m.name) === normalizeKey(base.name)
+        );
+
+        if (metaMatch) {
+          const rawBg =
+            metaMatch.background ||
+            metaMatch.Background ||
+            metaMatch.bgGradient ||
+            metaMatch.bg_gradient ||
+            metaMatch.gradient;
+
+          return {
+            ...base,
+            name: metaMatch.name || base.name,
+            tagline: metaMatch.tagline || metaMatch.subtitle || base.tagline,
+            description: metaMatch.description || metaMatch.desc || base.description,
+            coverImage:
+              metaMatch.cover_image ||
+              metaMatch.coverImage ||
+              metaMatch.image ||
+              base.coverImage,
+            bgGradient: resolveBackground(rawBg, base.bgGradient),
+            cataloguePdf:
+              metaMatch.pdf ||
+              metaMatch.cataloguePdf ||
+              metaMatch.catalogue_pdf ||
+              base.cataloguePdf,
+          };
+        }
+
+        return base;
+      });
+
+      // Append any extra collections that exist only in metadata
+      const extraItems = collectionsCardData
+        .filter(
+          (m) =>
+            !defaultCollections.some(
+              (base) =>
+                normalizeKey(m.id) === normalizeKey(base.id) ||
+                normalizeKey(m.name) === normalizeKey(base.name)
+            )
+        )
+        .map((item, index) => {
+          const id =
+            item.id ||
+            item.slug ||
+            (item.name ? item.name.toLowerCase().replace(/\s+/g, "-") : `collection-extra-${index}`);
+          const rawBg =
+            item.background ||
+            item.Background ||
             item.bgGradient ||
             item.bg_gradient ||
-            item.gradient ||
-            "radial-gradient(70% 90% at 75% 45%, #465860 0, transparent 65%), #23343C",
-          cataloguePdf:
-            item.pdf || item.cataloguePdf || item.catalogue_pdf || "/catalogue/premier-hybrid-lam-catalogue.pdf",
-          swatches: item.swatches
-            ? item.swatches.split(",").map((s) => s.trim())
-            : ["#2B3E46", "#8F6449", "#D3C2AE", "#5B757E"],
-        };
-      });
+            item.gradient;
+
+          return {
+            id,
+            name: item.name || item.title || `Collection ${index + 1}`,
+            tagline: item.tagline || item.subtitle || "",
+            description: item.description || item.desc || "",
+            coverImage:
+              item.image || item.coverImage || item.cover_image || "/img/cover-hybrid-lam.jpg",
+            bgGradient: resolveBackground(rawBg),
+            cataloguePdf:
+              item.pdf ||
+              item.cataloguePdf ||
+              item.catalogue_pdf ||
+              "/catalogue/premier-hybrid-lam-catalogue.pdf",
+            swatches: item.swatches
+              ? item.swatches.split(",").map((s) => s.trim())
+              : ["#2B3E46", "#8F6449", "#D3C2AE", "#5B757E"],
+            feats: [],
+            aboutTitle: `About ${item.name || "Collection"}`,
+            aboutParagraphs: [],
+            ctaHeading: `Get the ${item.name || "Collection"} catalogue`,
+            ctaDescription: "See the full range as a PDF, or talk to us about samples and availability.",
+            gallery: [],
+            href: `/collection-${id}`,
+          };
+        });
+
+      return [...merged, ...extraItems];
     }
     return defaultCollections;
-  }, [collectionsCardData]);
+  }, [collectionsCardData, COLLECTION_BACKGROUND_MAP]);
 
   // -----------------------------------------------------------------
   // 7. Latest Collections Section Data
@@ -626,47 +644,6 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
     ],
   ];
 
-  // -----------------------------------------------------------------
-  // 10. CTA Section Data
-  // -----------------------------------------------------------------
-  const ctaSection = useMemo(
-    () => getSection(metadata, "cta", "cta_section", "contact_teaser"),
-    [metadata]
-  );
-  const ctaHeading =
-    getFieldValue(ctaSection, "heading", "title") || "Planning a project? Talk to Premier.";
-  const ctaDescription =
-    getFieldValue(ctaSection, "description", "subtitle", "lede") ||
-    "Tell us what you are building and we will suggest the collection, share samples and answer your questions.";
-  const ctaButton = parseButtonValue(
-    getFieldValue(ctaSection, "primary_button_text", "button", "cta_button"),
-    "Send an enquiry",
-    "contact"
-  );
-
-  const ctaSecondaryButtonText =
-    getFieldValue(ctaSection, "secondary_button_text", "catalogue_button") ||
-    "View catalogue";
-
-  const contactDetailsField = getField(
-    ctaSection,
-    "contact_details",
-    "contact",
-    "details"
-  );
-  const contactDetailsData =
-    getCardJsonData<Record<string, string>>(contactDetailsField);
-
-  const contactDetails = useMemo(() => {
-    const item = contactDetailsData?.[0];
-
-    return {
-      phone: item?.phone || "+91 XXXXX XXXXX",
-      email: item?.email || "Premierindia@gmail.com",
-      address: item?.address || "Mumbai, Maharashtra, India",
-    };
-  }, [contactDetailsData]);
-
   return (
     <>
       {/* Scroll-driven animation controller for Exquisite Collections and Why Premier */}
@@ -710,7 +687,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
             <button
               className="btn btn-glass"
               type="button"
-              onClick={() => onNavigate?.(heroBtn2.link === "#" ? "catalog" : heroBtn2.link)}
+              onClick={() => onNavigate?.(heroBtn2.link === "#" ? "catalogue" : heroBtn2.link)}
             >
               {heroBtn2.text}{" "}
               <span className="ci">
@@ -755,7 +732,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                 className="btn btn-ghost dk"
                 type="button"
                 style={{ color: "var(--sapphire)" }}
-                onClick={() => onNavigate?.("catalog")}
+                onClick={() => onNavigate?.("catalogue")}
               >
                 View catalogue
               </button>
@@ -786,21 +763,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
       </section>
 
       {/* 3. STATS SECTION (REPEATABLE & DYNAMIC) */}
-      <section className="stats" ref={statsRef}>
-        <div className="wrap">
-          <div className="row">
-            {statsData.map((stat, idx) => (
-              <div className="stat" key={idx}>
-                <b>
-                  <em>{statsInView ? counts[idx] : stat.target}</em>
-                  <i>{stat.suffix}</i>
-                </b>
-                <span>{stat.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Statistics metadata={metadata} variant="home" />
 
       {/* 4. EXQUISITE COLLECTIONS (DYNAMIC COUNT SCROLL SEQUENCE) */}
       <section className="xq" id="collections">
@@ -959,11 +922,11 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                     <ArrowRight className="icon" aria-hidden="true" />
                   </button>
 
-                  {(cataloguePaths[item.id] || "/catalog") && (
+                  {(cataloguePaths[item.id] || "/catalogue") && (
                     <a
                       className="btn btn-ghost dk"
                       style={{ color: "var(--sapphire)" }}
-                      href={cataloguePaths[item.id] || "/catalog"}
+                      href={cataloguePaths[item.id] || "/catalogue"}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -1067,47 +1030,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
       </section>
 
       {/* 8. CTA SECTION */}
-      <section className="cta sec-tight">
-        <div className="wrap">
-          <div className="cta-box">
-            <div>
-              <h2 className="t-l">{ctaHeading}</h2>
-              <p className="lede">{ctaDescription}</p>
-              <div className="btn-row" style={{ marginTop: "32px" }}>
-                <button
-                  className="btn btn-gold"
-                  type="button"
-                  onClick={() => onNavigate?.(ctaButton.link === "#" ? "contact" : ctaButton.link)}
-                >
-                  {ctaButton.text} <ArrowRight className="icon" aria-hidden="true" />
-                </button>
-                <button
-                  className="btn btn-ghost"
-                  type="button"
-                  onClick={() => onNavigate?.("catalog")}
-                >
-                  {ctaSecondaryButtonText}
-                </button>
-              </div>
-            </div>
-
-            <div className="cta-lines">
-              <div>
-                <Phone className="icon" aria-hidden="true" />
-                <span>{contactDetails.phone}</span>
-              </div>
-              <div>
-                <Mail className="icon" aria-hidden="true" />
-                <span>{contactDetails.email}</span>
-              </div>
-              <div>
-                <MapPin className="icon" aria-hidden="true" />
-                <span>{contactDetails.address}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CTA metadata={metadata} onNavigate={onNavigate} />
 
       {/* Video Modal Popup */}
       <div

@@ -8,11 +8,21 @@ import Home from "@/components/Home";
 import About from "@/components/About";
 import Catalog from "@/components/Catalog";
 import Contact from "@/components/Contact";
-import OtherPage from "@/components/OtherPage";
+import Collections from "@/components/Collections";
+import { fetchMetadataTemplate } from "@/utils/metadata";
+import { MetadataValues } from "@/types/metadata";
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<string>("home");
   const [currentCollection, setCurrentCollection] = useState<string>("hybrid-lam");
+  const [homeMetadata, setHomeMetadata] = useState<MetadataValues | null>(null);
+
+  // Fetch central Home metadata once for common sections (Footer, etc.)
+  useEffect(() => {
+    fetchMetadataTemplate("Home").then((data) => {
+      if (data) setHomeMetadata(data);
+    });
+  }, []);
 
   // Read URL pathname on initial load and handle browser back/forward
   useEffect(() => {
@@ -25,8 +35,8 @@ function AppContent() {
       if (path.startsWith("collection-")) {
         setCurrentPage("collection");
         setCurrentCollection(path.replace("collection-", ""));
-      } else if (path === "about" || path === "catalog" || path === "catalogue" || path === "contact") {
-        setCurrentPage(path);
+      } else if (path === "about" || path === "catalogue" || path === "catalog" || path === "contact") {
+        setCurrentPage(path === "catalog" ? "catalogue" : path);
       } else if (pageParam) {
         setCurrentPage(pageParam);
         if (idParam) setCurrentCollection(idParam);
@@ -40,16 +50,16 @@ function AppContent() {
     return () => window.removeEventListener("popstate", parseUrl);
   }, []);
 
-  // Clean path-based navigation handler (/about, /catalog, /contact, /collection-[id])
+  // Clean path-based navigation handler (/about, /catalogue, /contact, /collection-[id])
   const navigate = (page: string, id?: string) => {
-    setCurrentPage(page);
+    setCurrentPage(page === "catalog" ? "catalogue" : page);
     if (id) setCurrentCollection(id);
 
     let path = "/";
     if (page === "about" || page === "contact") {
       path = `/${page}`;
-    } else if (page === "catalog" || page === "catalogue") {
-      path = "/catalog";
+    } else if (page === "catalogue" || page === "catalog") {
+      path = "/catalogue";
     } else if (page === "collection" && id) {
       path = `/collection-${id}`;
     }
@@ -68,7 +78,7 @@ function AppContent() {
       case "contact":
         return <Contact onNavigate={navigate} initialCollection={currentCollection} />;
       case "collection":
-        return <OtherPage collectionId={currentCollection} onNavigate={navigate} />;
+        return <Collections collectionId={currentCollection} onNavigate={navigate} />;
       case "home":
       default:
         return <Home onNavigate={navigate} />;
@@ -80,7 +90,7 @@ function AppContent() {
       <ScrollEffects currentPage={currentPage} />
       <Navbar currentPage={currentPage} onNavigate={navigate} />
       {renderPage()}
-      <Footer onNavigate={navigate} />
+      <Footer onNavigate={navigate} metadata={homeMetadata} />
     </>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
-import { ArrowRight, ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 
+import Statistics from "@/components/Statistics";
+import CTA from "@/components/CTA";
 import { MetadataValues } from "@/types/metadata";
 import {
   fetchMetadataTemplate,
@@ -29,9 +31,7 @@ const DEFAULT_COLLECTION_DOTS = [
 ];
 
 export default function About({ onNavigate }: AboutProps) {
-  // -----------------------------------------------------------------
   // 1. Metadata State & Fetching
-  // -----------------------------------------------------------------
   const [metadata, setMetadata] = useState<MetadataValues | null>(null);
 
   useEffect(() => {
@@ -51,10 +51,7 @@ export default function About({ onNavigate }: AboutProps) {
       isMounted = false;
     };
   }, []);
-
-  // -----------------------------------------------------------------
   // SEO Metadata
-  // -----------------------------------------------------------------
   useEffect(() => {
     if (!metadata) return;
 
@@ -79,10 +76,7 @@ export default function About({ onNavigate }: AboutProps) {
 
     metaTag.setAttribute("content", metaDescription);
   }, [metadata]);
-
-  // -----------------------------------------------------------------
   // 2. About Hero
-  // -----------------------------------------------------------------
   const heroSection = useMemo(
     () => getSection(metadata, "about_hero"),
     [metadata],
@@ -104,10 +98,7 @@ export default function About({ onNavigate }: AboutProps) {
   const heroBtn2Text =
     getFieldValue(heroSection, "secondary_button_text") ||
     "Explore collections";
-
-  // -----------------------------------------------------------------
   // 3. About Intro
-  // -----------------------------------------------------------------
   const introSection = useMemo(
     () => getSection(metadata, "about_intro"),
     [metadata],
@@ -119,10 +110,7 @@ export default function About({ onNavigate }: AboutProps) {
   const introDescription =
     getFieldValue(introSection, "intro_description") ||
     "Born in the heart of Andhra Pradesh in 1993, Premier has grown with one belief: quality should never be compromised, no matter the budget.";
-
-  // -----------------------------------------------------------------
   // 4. Highlights / Bento
-  // -----------------------------------------------------------------
   const highlightSection = useMemo(
     () => getSection(metadata, "highlight"),
     [metadata],
@@ -155,177 +143,49 @@ export default function About({ onNavigate }: AboutProps) {
     getFieldValue(highlightSection, "card_3_description") ||
     "Each with its own colours, textures and strengths.";
 
-  // -----------------------------------------------------------------
-  // 5. Statistics
-  // -----------------------------------------------------------------
-  const statsSection = useMemo(
-    () => getSection(metadata, "statistics"),
-    [metadata],
-  );
-
-  const statsCardField = useMemo(
-    () => getField(statsSection, "items"),
-    [statsSection],
-  );
-
-  const statsCardData = useMemo(
-    () => getCardJsonData<Record<string, string>>(statsCardField),
-    [statsCardField],
-  );
-
-  const statsData = useMemo(() => {
-    if (statsCardData && statsCardData.length > 0) {
-      return statsCardData.map((item) => {
-        const number = item.number || "0";
-
-        const target = parseInt(number.replace(/\D/g, ""), 10) || 0;
-
-        return {
-          target,
-          suffix: item.suffix || "+",
-          label: item.label || "Items",
-        };
-      });
-    }
-
-    return [
-      {
-        target: 300,
-        suffix: "+",
-        label: "Designs",
-      },
-      {
-        target: 500,
-        suffix: "+",
-        label: "Dealers",
-      },
-      {
-        target: 12,
-        suffix: "+",
-        label: "Collections",
-      },
-      {
-        target: 10,
-        suffix: "k+",
-        label: "Sq ft warehouse",
-      },
-    ];
-  }, [statsCardData]);
-
-  const statsHeading = "A few more facts about us in numbers";
-
-  const [statsInView, setStatsInView] = useState(false);
-
-  const statsRef = useRef<HTMLDivElement>(null);
-
-  const [counts, setCounts] = useState(statsData.map(() => 0));
-
-  useEffect(() => {
-    setCounts(statsData.map(() => 0));
-  }, [statsData]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStatsInView(true);
-          observer.disconnect();
-        }
-      },
-      {
-        threshold: 0.25,
-      },
-    );
-
-    if (statsRef.current) {
-      observer.observe(statsRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!statsInView) return;
-
-    const duration = 1600;
-    const startTime = performance.now();
-
-    const animate = (time: number) => {
-      const elapsed = time - startTime;
-
-      const progress = Math.min(elapsed / duration, 1);
-
-      const ease = 1 - Math.pow(1 - progress, 4);
-
-      setCounts(statsData.map((stat) => Math.round(stat.target * ease)));
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
-    };
-
-    requestAnimationFrame(animate);
-  }, [statsInView, statsData]);
-
-  // -----------------------------------------------------------------
   // 6. What Makes Us Different
-  // -----------------------------------------------------------------
   const diffSection = useMemo(
     () => getSection(metadata, "what_makes_us_different"),
     [metadata],
   );
 
   const diffImage = getFieldValue(diffSection, "image") || "/img/veneers.jpg";
-
   const diffHeading =
     getFieldValue(diffSection, "heading") || "What makes us different";
-
   const diffDesc =
     getFieldValue(diffSection, "description") ||
     "Premier offers a rare combination of superior quality, contemporary design and affordability.";
 
-  // -----------------------------------------------------------------
   // 7. Where We Are Headed
-  // -----------------------------------------------------------------
   const headedSection = useMemo(
     () => getSection(metadata, "where_we_are_headed"),
     [metadata],
   );
-
   const headedImage = getFieldValue(headedSection, "image") || "/img/craft.jpg";
-
   const headedHeading =
     getFieldValue(headedSection, "heading") || "Where we are headed";
-
   const headedDesc =
     getFieldValue(headedSection, "description") ||
     "Our goal is to become one of India’s most trusted and recognisable plywood and laminate brands.";
 
-  // -----------------------------------------------------------------
   // 8. What We Stand For
-  // -----------------------------------------------------------------
   const standSection = useMemo(
     () => getSection(metadata, "what_we_stand_for"),
     [metadata],
   );
-
   const standHeading =
     getFieldValue(standSection, "heading") || "What we stand for";
-
   const standLede =
     getFieldValue(standSection, "description") ||
     "The attributes behind every product.";
-
   const standField = useMemo(
     () => getField(standSection, "items"),
     [standSection],
   );
-
   const standCardData = useMemo(
     () => getCardJsonData<Record<string, string>>(standField),
     [standField],
   );
-
   const attributesData = useMemo(() => {
     if (standCardData && standCardData.length > 0) {
       return standCardData.map((item, index) => ({
@@ -333,7 +193,6 @@ export default function About({ onNavigate }: AboutProps) {
         desc: item.description || "",
       }));
     }
-
     return [
       {
         title: "Reliable",
@@ -370,57 +229,16 @@ export default function About({ onNavigate }: AboutProps) {
     ];
   }, [standCardData]);
 
-  // -----------------------------------------------------------------
   // 9. Quote
-  // -----------------------------------------------------------------
   const quoteSection = useMemo(() => getSection(metadata, "quote"), [metadata]);
 
   const quoteText =
     getFieldValue(quoteSection, "quote") ||
     "Three decades. Thousands of homes. One commitment: quality.";
 
-  // -----------------------------------------------------------------
-  // 10. CTA
-  // -----------------------------------------------------------------
-  const ctaSection = useMemo(() => getSection(metadata, "cta"), [metadata]);
-
-  const ctaHeading =
-    getFieldValue(ctaSection, "heading") ||
-    "Planning a project? Talk to Premier.";
-
-  const ctaDescription =
-    getFieldValue(ctaSection, "description") ||
-    "Tell us what you are building and we will suggest the collection, share samples and answer your questions.";
-
-  const ctaBtn1Text =
-    getFieldValue(ctaSection, "primary_button_text") || "Send an enquiry";
-
-  const ctaBtn2Text =
-    getFieldValue(ctaSection, "secondary_button_text") || "View catalogue";
-
-  const contactDetailsField = useMemo(
-    () => getField(ctaSection, "contact_details"),
-    [ctaSection],
-  );
-
-  const contactDetailsData = useMemo(
-    () => getCardJsonData<Record<string, string>>(contactDetailsField),
-    [contactDetailsField],
-  );
-
-  const contactDetails = contactDetailsData?.[0] || {};
-
-  const contactPhone = contactDetails.phone || "+91 XXXXX XXXXX";
-
-  const contactEmail = contactDetails.email || "Premierindia@gmail.com";
-
-  const contactAddress = contactDetails.address || "Mumbai, Maharashtra, India";
-
   return (
     <main>
-      {/* ============================================================
-          1. HERO
-      ============================================================ */}
+      {/* =====1. HERO======== */}
       <section className="abp-hero">
         <div className="wrap">
           <div className="abp-banner">
@@ -450,10 +268,10 @@ export default function About({ onNavigate }: AboutProps) {
               <div className="btn-row">
                 <a
                   className="btn btn-white"
-                  href="/catalog"
+                  href="/catalogue"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigate?.("catalog");
+                    onNavigate?.("catalogue");
                   }}
                 >
                   {heroBtn1Text}{" "}
@@ -476,9 +294,8 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============================================================
-          2. INTRO
-      ============================================================ */}
+      {/* ============ 2. INTRO============ */}
+         
       <section className="sec-tight">
         <div className="wrap abp-intro">
           <div>
@@ -489,9 +306,7 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============================================================
-          3. HIGHLIGHTS / BENTO
-      ============================================================ */}
+      {/* ============ 3. HIGHLIGHTS / BENTO============ */}
       <section
         className="sec-tight"
         style={{
@@ -520,7 +335,6 @@ export default function About({ onNavigate }: AboutProps) {
                 alt="Premier team member in uniform"
                 loading="lazy"
               />
-
               <span className="pill">{bcardTeamPill}</span>
             </div>
 
@@ -533,7 +347,6 @@ export default function About({ onNavigate }: AboutProps) {
 
                 <p>{bcardStatDesc}</p>
               </div>
-
               <div className="dots8">
                 {DEFAULT_COLLECTION_DOTS.map((item) => (
                   <a
@@ -559,32 +372,10 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============================================================
-          4. STATISTICS
-      ============================================================ */}
-      <section className="facts" ref={statsRef}>
-        <div className="wrap">
-          <h2>{statsHeading}</h2>
+      {/* ============4. STATISTICS ============ */}
+      <Statistics variant="about" />
 
-          <div className="row">
-            {statsData.map((stat, idx) => (
-              <div className="fact" key={idx}>
-                <b>
-                  <em>{statsInView ? counts[idx] : stat.target}</em>
-
-                  <i>{stat.suffix}</i>
-                </b>
-
-                <span>{stat.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          5. WHAT MAKES US DIFFERENT
-      ============================================================ */}
+      {/* ============5. WHAT MAKES US DIFFERENT============ */}
       <section
         className="sec"
         style={{
@@ -599,7 +390,6 @@ export default function About({ onNavigate }: AboutProps) {
               loading="lazy"
             />
           </div>
-
           <div className="split-copy">
             <h2 className="t-l">{diffHeading}</h2>
 
@@ -607,10 +397,7 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-
-      {/* ============================================================
-          6. WHERE WE ARE HEADED
-      ============================================================ */}
+      {/* ============6. WHERE WE ARE HEADED============ */}
       <section className="sec">
         <div className="wrap split">
           <div className="split-media arch-top">
@@ -620,7 +407,6 @@ export default function About({ onNavigate }: AboutProps) {
               loading="lazy"
             />
           </div>
-
           <div className="split-copy">
             <h2 className="t-l">{headedHeading}</h2>
 
@@ -628,10 +414,7 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-
-      {/* ============================================================
-          7. WHAT WE STAND FOR
-      ============================================================ */}
+      {/* ============7. WHAT WE STAND FOR============ */}
       <section className="sec">
         <div className="wrap">
           <div className="shead">
@@ -651,80 +434,14 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-
-      {/* ============================================================
-          8. QUOTE
-      ============================================================ */}
+      {/* ============8. QUOTE============ */}
       <section className="quote sec">
         <div className="wrap">
           <p style={{ whiteSpace: "pre-line" }}>{quoteText}</p>
         </div>
       </section>
-
-      {/* ============================================================
-          9. CTA
-      ============================================================ */}
-      <section className="cta sec-tight">
-        <div className="wrap">
-          <div className="cta-box">
-            <div>
-              <h2 className="t-l">{ctaHeading}</h2>
-
-              <p className="lede">{ctaDescription}</p>
-
-              <div
-                className="btn-row"
-                style={{
-                  marginTop: "32px",
-                }}
-              >
-                <a
-                  className="btn btn-gold"
-                  href="/contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.("contact");
-                  }}
-                >
-                  {ctaBtn1Text}{" "}
-                  <ArrowRight className="icon" aria-hidden="true" />
-                </a>
-
-                <a
-                  className="btn btn-ghost"
-                  href="/catalog"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.("catalog");
-                  }}
-                >
-                  {ctaBtn2Text}
-                </a>
-              </div>
-            </div>
-
-            <div className="cta-lines">
-              <div>
-                <Phone className="icon" aria-hidden="true" />
-
-                <span>{contactPhone}</span>
-              </div>
-
-              <div>
-                <Mail className="icon" aria-hidden="true" />
-
-                <span>{contactEmail}</span>
-              </div>
-
-              <div>
-                <MapPin className="icon" aria-hidden="true" />
-
-                <span>{contactAddress}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ============9. CTA============ */}
+      <CTA onNavigate={onNavigate} />
     </main>
   );
 }

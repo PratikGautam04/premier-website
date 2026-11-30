@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { Eye, Download, ArrowRight, Phone, Mail, MapPin } from "lucide-react";
+import { Eye, Download, ArrowRight } from "lucide-react";
 import { collections } from "@/data/collections";
+import CTA from "@/components/CTA";
 import { MetadataValues } from "@/types/metadata";
 import {
   fetchMetadataTemplate,
@@ -39,27 +40,23 @@ export default function Catalog({ onNavigate }: CatalogProps) {
 
   // SEO synchronization
   useEffect(() => {
-    if (!metadata) return;
-    const seoSection = getSection(metadata, "seo_metadata", "seo", "catalogue_seo");
+    const seoSection = metadata ? getSection(metadata, "seo_metadata", "seo", "catalogue_seo") : undefined;
     const metaTitle =
       getFieldValue(seoSection, "meta_title", "title", "catalogue_title") ||
-      "Premier Catalogues & Collections";
+      "Premier Catalogue";
     const metaDesc =
       getFieldValue(seoSection, "meta_description", "description") ||
       "Open any catalogue to view it, or download the PDF and share it with your designer, contractor or carpenter.";
 
-    if (metaTitle) {
-      document.title = metaTitle;
+    document.title = metaTitle;
+
+    let metaTag = document.querySelector('meta[name="description"]');
+    if (!metaTag) {
+      metaTag = document.createElement("meta");
+      metaTag.setAttribute("name", "description");
+      document.head.appendChild(metaTag);
     }
-    if (metaDesc) {
-      let metaTag = document.querySelector('meta[name="description"]');
-      if (!metaTag) {
-        metaTag = document.createElement("meta");
-        metaTag.setAttribute("name", "description");
-        document.head.appendChild(metaTag);
-      }
-      metaTag.setAttribute("content", metaDesc);
-    }
+    metaTag.setAttribute("content", metaDesc);
   }, [metadata]);
 
   // -----------------------------------------------------------------
@@ -129,35 +126,6 @@ export default function Catalog({ onNavigate }: CatalogProps) {
     "Send an enquiry",
     "/contact"
   );
-
-  // -----------------------------------------------------------------
-  // 5. CTA Section Data
-  // -----------------------------------------------------------------
-  const ctaSection = useMemo(
-    () => getSection(metadata, "cta", "cta_section", "contact_teaser"),
-    [metadata]
-  );
-  const ctaHeading =
-    getFieldValue(ctaSection, "heading", "title") || "Planning a project? Talk to Premier.";
-  const ctaDescription =
-    getFieldValue(ctaSection, "description", "subtitle", "lede") ||
-    "Tell us what you are building and we will suggest the collection, share samples and answer your questions.";
-  const ctaBtn1 = parseButtonValue(
-    getFieldValue(ctaSection, "button_1", "enquiry_button", "cta_button"),
-    "Send an enquiry",
-    "/contact"
-  );
-  const ctaBtn2 = parseButtonValue(
-    getFieldValue(ctaSection, "button_2", "catalogue_button"),
-    "View catalogue",
-    "/catalog"
-  );
-  const contactPhone =
-    getFieldValue(ctaSection, "phone", "contact_phone") || "+91 XXXXX XXXXX";
-  const contactEmail =
-    getFieldValue(ctaSection, "email", "contact_email") || "Premierindia@gmail.com";
-  const contactAddress =
-    getFieldValue(ctaSection, "address", "location") || "Mumbai, Maharashtra, India";
 
   // -----------------------------------------------------------------
   // 6. Interactive 3D tilt on pointer move (matching motion.js)
@@ -300,54 +268,7 @@ export default function Catalog({ onNavigate }: CatalogProps) {
       </section>
 
       {/* 4. CTA */}
-      <section className="cta sec-tight">
-        <div className="wrap">
-          <div className="cta-box">
-            <div>
-              <h2 className="t-l">{ctaHeading}</h2>
-              <p className="lede">{ctaDescription}</p>
-              <div className="btn-row" style={{ marginTop: "32px" }}>
-                <a
-                  className="btn btn-gold"
-                  href="/contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.(ctaBtn1.link === "#" ? "contact" : ctaBtn1.link);
-                  }}
-                >
-                  {ctaBtn1.text}{" "}
-                  <ArrowRight className="icon" aria-hidden="true" />
-                </a>
-                <a
-                  className="btn btn-ghost"
-                  href="/catalog"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.(ctaBtn2.link === "#" ? "catalog" : ctaBtn2.link);
-                  }}
-                >
-                  {ctaBtn2.text}
-                </a>
-              </div>
-            </div>
-
-            <div className="cta-lines">
-              <div>
-                <Phone className="icon" aria-hidden="true" />
-                <span>{contactPhone}</span>
-              </div>
-              <div>
-                <Mail className="icon" aria-hidden="true" />
-                <span>{contactEmail}</span>
-              </div>
-              <div>
-                <MapPin className="icon" aria-hidden="true" />
-                <span>{contactAddress}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CTA onNavigate={onNavigate} />
     </main>
   );
 }

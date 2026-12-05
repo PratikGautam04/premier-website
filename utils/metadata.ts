@@ -142,10 +142,10 @@ export function getSection(
 
 let cachedTemplatesPromise: Promise<WebTemplate[] | null> | null = null;
 
-async function fetchAllTemplates(): Promise<WebTemplate[] | null> {
-  if (cachedTemplatesPromise) return cachedTemplatesPromise;
+async function fetchAllTemplates(fresh = false): Promise<WebTemplate[] | null> {
+  if (!fresh && cachedTemplatesPromise) return cachedTemplatesPromise;
 
-  cachedTemplatesPromise = (async () => {
+  const request = (async () => {
     try {
       const url = new URL(API_CONFIG.BASE_URL + API_CONFIG.METADATA_VALUES_ENDPOINT);
       url.searchParams.set("groupCompanyId", API_CONFIG.GROUP_COMPANY_ID);
@@ -168,7 +168,45 @@ async function fetchAllTemplates(): Promise<WebTemplate[] | null> {
     }
   })();
 
-  return cachedTemplatesPromise;
+  if (!fresh) {
+    cachedTemplatesPromise = request;
+  }
+
+  return request;
+}
+
+const PAGE_METADATA_KEYS = ["home", "about", "contact", "catalogue", "catalog"];
+
+/**
+ * Fetches all metadata template records from the ECOM Admin API.
+ * Uses the shared in-memory cache by default; pass fresh = true for server routes like sitemap.
+ */
+export async function fetchAllMetadataTemplates(fresh = false): Promise<WebTemplate[]> {
+  const data = await fetchAllTemplates(fresh);
+  return data || [];
+}
+
+/**
+ * Filters all metadata records to return only collection records
+ * by excluding known page-level metadata keys using normalized exact matching.
+ */
+export function getCollectionTemplates(templates: WebTemplate[]): WebTemplate[] {
+  if (!Array.isArray(templates)) return [];
+  return templates.filter((item) => {
+    const key = normalizeKey(item?.metadataKey);
+    return Boolean(key) && !PAGE_METADATA_KEYS.includes(key);
+  });
+}
+
+/**
+ * Converts a metadataKey slug (e.g. "wooden-series") into a readable title ("Wooden Series").
+ */
+export function formatCollectionName(metadataKey: string): string {
+  return (metadataKey || "")
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 export async function fetchMetadataTemplate(pageKey?: string): Promise<MetadataValues | null> {

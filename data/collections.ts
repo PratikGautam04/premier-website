@@ -33,7 +33,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #9A6A58, #3B5B5F)",
     swatches: ["#B48774", "#A19A90", "#CEB6AC", "#356267"],
     swText: "Always ahead",
-    href: "/collection-hybrid-lam",
+    href: "/collections/hybrid-lam",
     cataloguePdf: "/catalogue/premier-hybrid-lam-catalogue.pdf",
     feats: [
       "Anti Yellow Warranty",
@@ -80,7 +80,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #4C513A, #2B2F20)",
     swatches: ["#4C513A", "#888C75", "#F5ECDC", "#BB9A77"],
     swText: "6H scratch grade",
-    href: "/collection-versace-6h",
+    href: "/collections/versace-6h",
     cataloguePdf: "/catalogue/premier-versace-6h-catalogue.pdf",
     feats: [
       "100% pure virgin acrylic",
@@ -122,7 +122,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #1F8582, #0F5B63)",
     swatches: ["#34ACAA", "#EE3B7D", "#F37332", "#F68BA9"],
     swText: "Design that comes alive",
-    href: "/collection-imazica",
+    href: "/collections/imazica",
     cataloguePdf: "/catalogue/premier-imazica-catalogue.pdf",
     feats: [
       "Premium high-gloss acrylic finish",
@@ -168,7 +168,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #6B5232, #33271A)",
     swatches: ["#8A6B43", "#C9A66B", "#E8D8B8", "#3F4A36"],
     swText: "Natural texture",
-    href: "/collection-jutex",
+    href: "/collections/jutex",
     cataloguePdf: "/catalogue/premier-jutex-catalogue.pdf",
     feats: [
       "Natural textured finish",
@@ -193,7 +193,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #8E2A15, #4D1609)",
     swatches: ["#9E3019", "#BF8B35", "#FFCF91", "#66999A"],
     swText: "Exquisite design",
-    href: "/collection-cork-versace",
+    href: "/collections/cork-versace",
     cataloguePdf: "/catalogue/premier-cork-versace-catalogue.pdf",
     feats: [
       "90° bendable",
@@ -220,7 +220,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #2C2F3B, #14161F)",
     swatches: ["#2C2F3B", "#A7AABD", "#D4B067", "#F4EADC"],
     swText: "Panels for interiors",
-    href: "/collection-sofitek-panels",
+    href: "/collections/sofitek-panels",
     cataloguePdf: "/catalogue/premier-sofitek-panels-catalogue.pdf",
     feats: [
       "Flawless surface texture",
@@ -245,7 +245,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #00754B, #003F2D)",
     swatches: ["#00754B", "#F47920", "#D2DE29", "#FDF3E7"],
     swText: "An art laminates series",
-    href: "/collection-ubuntu",
+    href: "/collections/ubuntu",
     cataloguePdf: "/catalogue/premier-ubuntu-catalogue.pdf",
     feats: [
       "Art laminates series",
@@ -270,7 +270,7 @@ export const collections: CollectionItem[] = [
     bgGradient: "linear-gradient(135deg, #1A2490, #07126E)",
     swatches: ["#07126E", "#3F4BB5", "#A7AABD", "#B8860B"],
     swText: "Ribbed texture, acrylic finish",
-    href: "/collection-fluted-acrylic",
+    href: "/collections/fluted-acrylic",
     cataloguePdf: "/catalogue/premier-fluted-acrylic-catalogue.pdf",
     feats: [
       "Vertical ribbed texture",

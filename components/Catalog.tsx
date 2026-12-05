@@ -92,11 +92,13 @@ export default function Catalog({ onNavigate }: CatalogProps) {
           (c) => c.name.toLowerCase() === (item.title || item.name || "").toLowerCase()
         ) || collections[idx % collections.length];
 
+        const name = item.title || item.name || matchingCol?.name || "Collection";
         return {
           id: matchingCol?.id || `cat-${idx + 1}`,
-          name: item.title || item.name || matchingCol?.name || "Collection",
+          name,
           tagline: item.tagline || item.subtitle || matchingCol?.tagline || "",
           coverImage: item.image || item.cover || matchingCol?.coverImage || "/img/cover-hybrid-lam.jpg",
+          alt: item.alt || `${name} catalogue cover`,
           pdf: item.pdf || item.file || matchingCol?.cataloguePdf || "#",
         };
       });
@@ -107,6 +109,7 @@ export default function Catalog({ onNavigate }: CatalogProps) {
       name: item.name,
       tagline: item.tagline,
       coverImage: item.coverImage,
+      alt: `${item.name} catalogue cover`,
       pdf: item.cataloguePdf || "#",
     }));
   }, [gridCardData]);
@@ -207,7 +210,7 @@ export default function Catalog({ onNavigate }: CatalogProps) {
                     <span className="bk">
                       <img
                         src={item.coverImage}
-                        alt={`${item.name} catalogue cover`}
+                        alt={item.alt}
                         loading="lazy"
                       />
                     </span>

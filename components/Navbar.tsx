@@ -1,21 +1,89 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { collections } from "@/data/collections";
+import { collections as defaultCollections } from "@/data/collections";
+import { WebTemplate } from "@/types/metadata";
+import {
+  getSection,
+  getFieldValue,
+  normalizeKey,
+  formatCollectionName,
+} from "@/utils/metadata";
 
 interface NavbarProps {
   currentPage?: string;
   onNavigate?: (page: string, id?: string) => void;
+  collectionTemplates?: WebTemplate[];
 }
 
 export default function Navbar({
   currentPage = "home",
   onNavigate,
+  collectionTemplates = [],
 }: NavbarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const navCollections = useMemo(() => {
+    if (collectionTemplates.length > 0) {
+      return collectionTemplates.map((record) => {
+        const key = record.metadataKey;
+        const mv = record.metadataValues;
+        const hoverSection = getSection(mv, "hover");
+        const heroSection = getSection(mv, "hero", "collection_hero");
+        const fallback = defaultCollections.find(
+          (c) => normalizeKey(c.id) === normalizeKey(key)
+        );
+
+        const name =
+          getFieldValue(hoverSection, "heading", "title", "name") ||
+          getFieldValue(heroSection, "heading", "title", "name") ||
+          fallback?.name ||
+          formatCollectionName(key);
+
+        const tagline =
+          getFieldValue(hoverSection, "subtitle", "tagline", "description") ||
+          getFieldValue(heroSection, "subtitle", "tagline") ||
+          fallback?.tagline ||
+          "";
+
+        const hoverImage = getFieldValue(
+          hoverSection,
+          "image",
+          "cover_image",
+          "hover_image"
+        );
+        const hoverAlt = getFieldValue(hoverSection, "alt") || name;
+
+        const swatchesRaw =
+          getFieldValue(hoverSection, "swatches") ||
+          getFieldValue(heroSection, "swatches");
+        const swatches = swatchesRaw
+          ? swatchesRaw.split(",").map((s) => s.trim()).filter(Boolean)
+          : fallback?.swatches || ["#2B3E46", "#8F6449", "#D3C2AE", "#5B757E"];
+
+        return {
+          id: key,
+          name,
+          tagline,
+          hoverImage,
+          hoverAlt,
+          swatches,
+        };
+      });
+    }
+
+    return defaultCollections.map((c) => ({
+      id: c.id,
+      name: c.name,
+      tagline: c.tagline,
+      hoverImage: undefined as string | undefined,
+      hoverAlt: c.name,
+      swatches: c.swatches,
+    }));
+  }, [collectionTemplates]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -103,19 +171,35 @@ export default function Navbar({
               </button>
 
               <div className="mega">
-                {collections.map((item) => (
+                {navCollections.map((item) => (
                   <a
                     key={item.id}
-                    href={`/collection-${item.id}`}
+                    href={`/collections/${encodeURIComponent(item.id)}`}
                     onClick={(e) => {
                       e.preventDefault();
                       handleNav("collection", item.id);
                     }}
                   >
-                    <span className="sw">
-                      {item.swatches.map((color, idx) => (
-                        <i key={idx} style={{ background: color }} />
-                      ))}
+                    <span
+                      className="sw"
+                      style={item.hoverImage ? { display: "block" } : undefined}
+                    >
+                      {item.hoverImage ? (
+                        <img
+                          src={item.hoverImage}
+                          alt={item.hoverAlt}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            display: "block",
+                          }}
+                        />
+                      ) : (
+                        item.swatches.map((color, idx) => (
+                          <i key={idx} style={{ background: color }} />
+                        ))
+                      )}
                     </span>
                     <span>
                       <b>{item.name}</b>
@@ -221,10 +305,10 @@ export default function Navbar({
           </a>
 
           <div className="sub">
-            {collections.map((item) => (
+            {navCollections.map((item) => (
               <a
                 key={item.id}
-                href={`/collection-${item.id}`}
+                href={`/collections/${encodeURIComponent(item.id)}`}
                 onClick={(e) => {
                   e.preventDefault();
                   handleNav("collection", item.id);

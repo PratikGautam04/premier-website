@@ -2,114 +2,89 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { collections as defaultCollections } from "@/data/collections";
-import { MetadataValues } from "@/types/metadata";
+import { MetadataValues, WebTemplate } from "@/types/metadata";
 import {
   fetchMetadataTemplate,
+  fetchAllMetadataTemplates,
+  getCollectionTemplates,
   getSection,
   getField,
   getFieldValue,
   getCardJsonData,
   normalizeKey,
+  formatCollectionName,
 } from "@/utils/metadata";
 
 interface FooterProps {
   onNavigate?: (page: string, id?: string) => void;
   metadata?: MetadataValues | null;
+  collectionTemplates?: WebTemplate[];
 }
 
-export default function Footer({ onNavigate, metadata: propMetadata }: FooterProps) {
+export default function Footer({
+  onNavigate,
+  metadata: propMetadata,
+  collectionTemplates: propCollectionTemplates,
+}: FooterProps) {
   const [homeMetadata, setHomeMetadata] = useState<MetadataValues | null>(
     propMetadata || null
+  );
+  const [fetchedCollectionTemplates, setFetchedCollectionTemplates] = useState<WebTemplate[]>(
+    propCollectionTemplates || []
   );
 
   useEffect(() => {
     if (propMetadata?.collections || propMetadata?.cta || propMetadata?.footer) {
       setHomeMetadata(propMetadata);
-      return;
+    } else {
+      fetchMetadataTemplate("Home").then((data) => {
+        if (data) setHomeMetadata(data);
+      });
     }
-    // Always use Home metadata as single source of truth for Footer
-    fetchMetadataTemplate("Home").then((data) => {
-      if (data) setHomeMetadata(data);
-    });
   }, [propMetadata]);
 
+  useEffect(() => {
+    if (propCollectionTemplates && propCollectionTemplates.length > 0) {
+      setFetchedCollectionTemplates(propCollectionTemplates);
+      return;
+    }
+    fetchAllMetadataTemplates().then((all) => {
+      const cols = getCollectionTemplates(all);
+      if (cols.length > 0) setFetchedCollectionTemplates(cols);
+    });
+  }, [propCollectionTemplates]);
+
   const activeMetadata = propMetadata || homeMetadata;
+  const activeCollectionTemplates =
+    propCollectionTemplates && propCollectionTemplates.length > 0
+      ? propCollectionTemplates
+      : fetchedCollectionTemplates;
 
-  // 1. Dynamic Collections from Home metadata
-  const collectionsSection = useMemo(
-    () =>
-      getSection(
-        activeMetadata,
-        "collections",
-        "exquisite_collections",
-        "collection_section"
-      ),
-    [activeMetadata]
-  );
-
-  const collectionsCardField = useMemo(
-    () =>
-      getField(
-        collectionsSection,
-        "items",
-        "cards",
-        "collections",
-        "collection_list"
-      ),
-    [collectionsSection]
-  );
-
-  const collectionsCardData = useMemo(
-    () => getCardJsonData<Record<string, string>>(collectionsCardField),
-    [collectionsCardField]
-  );
-
+  // 1. Dynamic Collections from Collection Metadata Records (metadataKey)
   const footerCollections = useMemo(() => {
-    if (collectionsCardData && collectionsCardData.length > 0) {
-      // Merge with default collections and append any new metadata collections
-      const merged = defaultCollections.map((base) => {
-        const match = collectionsCardData.find(
-          (m) =>
-            normalizeKey(m.id) === normalizeKey(base.id) ||
-            normalizeKey(m.name) === normalizeKey(base.name)
+    if (activeCollectionTemplates.length > 0) {
+      return activeCollectionTemplates.map((record) => {
+        const key = record.metadataKey;
+        const mv = record.metadataValues;
+        const hoverSection = getSection(mv, "hover");
+        const heroSection = getSection(mv, "hero", "collection_hero");
+        const fallback = defaultCollections.find(
+          (c) => normalizeKey(c.id) === normalizeKey(key)
         );
-        if (match) {
-          const id = match.id
-            ? match.id.toLowerCase().replace(/\s+/g, "-")
-            : base.id;
-          return {
-            id,
-            name: match.name || base.name,
-          };
-        }
-        return { id: base.id, name: base.name };
+        const name =
+          getFieldValue(hoverSection, "heading", "title", "name") ||
+          getFieldValue(heroSection, "heading", "title", "name") ||
+          fallback?.name ||
+          formatCollectionName(key);
+
+        return {
+          id: key,
+          name,
+        };
       });
-
-      const extraItems = collectionsCardData
-        .filter(
-          (m) =>
-            !defaultCollections.some(
-              (base) =>
-                normalizeKey(m.id) === normalizeKey(base.id) ||
-                normalizeKey(m.name) === normalizeKey(base.name)
-            )
-        )
-        .map((item, index) => {
-          const id = item.id
-            ? item.id.toLowerCase().replace(/\s+/g, "-")
-            : item.name
-            ? item.name.toLowerCase().replace(/\s+/g, "-")
-            : `collection-extra-${index + 1}`;
-          return {
-            id,
-            name: item.name || `Collection ${index + 1}`,
-          };
-        });
-
-      return [...merged, ...extraItems];
     }
     return defaultCollections.map((c) => ({ id: c.id, name: c.name }));
-  }, [collectionsCardData]);
+  }, [activeCollectionTemplates]);
 
   // 2. Metadata-driven Brand Description
   const footerSection = useMemo(
@@ -179,7 +154,7 @@ export default function Footer({ onNavigate, metadata: propMetadata }: FooterPro
               {footerCollections.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`/collection-${item.id}`}
+                    href={`/collections/${encodeURIComponent(item.id)}`}
                     onClick={(e) => {
                       e.preventDefault();
                       handleNav("collection", item.id);

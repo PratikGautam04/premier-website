@@ -25,6 +25,7 @@ export interface CardItem {
 }
 
 export interface MetadataValues {
+  hover?: MetadataField[];
   hero?: MetadataField[];
   about?: MetadataField[];
   statistics?: MetadataField[];

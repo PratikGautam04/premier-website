@@ -84,6 +84,7 @@ export default function About({ onNavigate }: AboutProps) {
 
   const heroImage =
     getFieldValue(heroSection, "hero_image") || "/img/hl-cafe.jpg";
+  const heroAlt = getFieldValue(heroSection, "alt") || "";
 
   const heroTitle =
     getFieldValue(heroSection, "hero_heading") || "We make dreams come true.";
@@ -127,8 +128,14 @@ export default function About({ onNavigate }: AboutProps) {
   const bcardSince =
     getFieldValue(highlightSection, "card_1_badge") || "Since 1993";
 
+  const bcardIcon = getFieldValue(highlightSection, "card_1_icon");
+  const bcardIconAlt = getFieldValue(highlightSection, "card_1_icon_alt") || "";
+
   const bcardTeamImage =
     getFieldValue(highlightSection, "card_2_image") || "/img/team.jpg";
+  const bcardTeamAlt =
+    getFieldValue(highlightSection, "card_2_alt", "alt") ||
+    "Premier team member in uniform";
 
   const bcardTeamPill =
     getFieldValue(highlightSection, "card_2_badge") || "Born in Andhra Pradesh";
@@ -150,6 +157,7 @@ export default function About({ onNavigate }: AboutProps) {
   );
 
   const diffImage = getFieldValue(diffSection, "image") || "/img/veneers.jpg";
+  const diffAlt = getFieldValue(diffSection, "alt") || "Fan of layered wood veneers";
   const diffHeading =
     getFieldValue(diffSection, "heading") || "What makes us different";
   const diffDesc =
@@ -162,6 +170,7 @@ export default function About({ onNavigate }: AboutProps) {
     [metadata],
   );
   const headedImage = getFieldValue(headedSection, "image") || "/img/craft.jpg";
+  const headedAlt = getFieldValue(headedSection, "alt") || "Craftsman holding a Premier board";
   const headedHeading =
     getFieldValue(headedSection, "heading") || "Where we are headed";
   const headedDesc =
@@ -242,7 +251,7 @@ export default function About({ onNavigate }: AboutProps) {
       <section className="abp-hero">
         <div className="wrap">
           <div className="abp-banner">
-            <img src={heroImage} alt="" fetchPriority="high" />
+            <img src={heroImage} alt={heroAlt} fetchPriority="high" />
 
             <div>
               <nav className="crumbs" aria-label="Breadcrumb">
@@ -318,7 +327,15 @@ export default function About({ onNavigate }: AboutProps) {
             {/* Card 1 */}
             <div className="bcard dark">
               <span className="bic">
-                <ShieldCheck className="icon" aria-hidden="true" />
+                {bcardIcon ? (
+                  <img
+                    src={bcardIcon}
+                    alt={bcardIconAlt}
+                    style={{ width: "24px", height: "24px", objectFit: "contain" }}
+                  />
+                ) : (
+                  <ShieldCheck className="icon" aria-hidden="true" />
+                )}
               </span>
 
               <p>
@@ -332,7 +349,7 @@ export default function About({ onNavigate }: AboutProps) {
             <div className="bcard photo">
               <img
                 src={bcardTeamImage}
-                alt="Premier team member in uniform"
+                alt={bcardTeamAlt}
                 loading="lazy"
               />
               <span className="pill">{bcardTeamPill}</span>
@@ -351,7 +368,7 @@ export default function About({ onNavigate }: AboutProps) {
                 {DEFAULT_COLLECTION_DOTS.map((item) => (
                   <a
                     key={item.id}
-                    href={`/collection-${item.id}`}
+                    href={`/collections/${encodeURIComponent(item.id)}`}
                     style={
                       {
                         "--c": item.color,
@@ -386,7 +403,7 @@ export default function About({ onNavigate }: AboutProps) {
           <div className="split-media">
             <img
               src={diffImage}
-              alt="Fan of layered wood veneers"
+              alt={diffAlt}
               loading="lazy"
             />
           </div>
@@ -403,7 +420,7 @@ export default function About({ onNavigate }: AboutProps) {
           <div className="split-media arch-top">
             <img
               src={headedImage}
-              alt="Craftsman holding a Premier board"
+              alt={headedAlt}
               loading="lazy"
             />
           </div>

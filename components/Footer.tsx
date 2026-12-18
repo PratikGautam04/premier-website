@@ -27,14 +27,18 @@ export default function Footer({
   collectionTemplates: propCollectionTemplates,
 }: FooterProps) {
   const [homeMetadata, setHomeMetadata] = useState<MetadataValues | null>(
-    propMetadata || null
+    propMetadata || null,
   );
-  const [fetchedCollectionTemplates, setFetchedCollectionTemplates] = useState<WebTemplate[]>(
-    propCollectionTemplates || []
-  );
+  const [fetchedCollectionTemplates, setFetchedCollectionTemplates] = useState<
+    WebTemplate[]
+  >(propCollectionTemplates || []);
 
   useEffect(() => {
-    if (propMetadata?.collections || propMetadata?.cta || propMetadata?.footer) {
+    if (
+      propMetadata?.collections ||
+      propMetadata?.cta ||
+      propMetadata?.footer
+    ) {
       setHomeMetadata(propMetadata);
     } else {
       fetchMetadataTemplate("Home").then((data) => {
@@ -69,7 +73,7 @@ export default function Footer({
         const hoverSection = getSection(mv, "hover");
         const heroSection = getSection(mv, "hero", "collection_hero");
         const fallback = defaultCollections.find(
-          (c) => normalizeKey(c.id) === normalizeKey(key)
+          (c) => normalizeKey(c.id) === normalizeKey(key),
         );
         const name =
           getFieldValue(hoverSection, "heading", "title", "name") ||
@@ -89,26 +93,31 @@ export default function Footer({
   // 2. Metadata-driven Brand Description
   const footerSection = useMemo(
     () => getSection(activeMetadata, "footer", "footer_section"),
-    [activeMetadata]
+    [activeMetadata],
   );
 
   const brandDescription =
-    getFieldValue(footerSection, "brand_description", "description", "brand_desc") ||
+    getFieldValue(
+      footerSection,
+      "brand_description",
+      "description",
+      "brand_desc",
+    ) ||
     "Premium laminates and surfaces for homes and commercial spaces. Part of the Kalpavruksh family.";
 
   // 3. Metadata-driven Contact Information
   const ctaSection = useMemo(
     () => getSection(activeMetadata, "cta", "cta_section"),
-    [activeMetadata]
+    [activeMetadata],
   );
 
   const ctaContactCardField = useMemo(
     () => getField(ctaSection, "contact_details", "contact", "details"),
-    [ctaSection]
+    [ctaSection],
   );
   const ctaContactCardData = useMemo(
     () => getCardJsonData<Record<string, string>>(ctaContactCardField),
-    [ctaContactCardField]
+    [ctaContactCardField],
   );
   const ctaContact = ctaContactCardData?.[0];
 
@@ -226,10 +235,17 @@ export default function Footer({
             </ul>
           </div>
         </div>
-
         <div className="ftr-bot">
           <span>© 2026 Premier. All rights reserved.</span>
-          <span>Every layer tells a story of craftsmanship.</span>
+
+          <div className="flex items-center gap-2">
+            <span>Managed by</span>
+            <img
+              src="/logo/salesUpp-logo.png"
+              alt="SalesUpp"
+              className="h-7 w-auto object-contain"
+            />
+          </div>
         </div>
       </div>
     </footer>

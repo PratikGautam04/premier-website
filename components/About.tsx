@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
@@ -5,33 +6,69 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 
 import Statistics from "@/components/Statistics";
 import CTA from "@/components/CTA";
-import { MetadataValues } from "@/types/metadata";
+import { MetadataValues, WebTemplate } from "@/types/metadata";
+import { collections as defaultCollections } from "@/data/collections";
+
 import {
   fetchMetadataTemplate,
+  fetchAllMetadataTemplates,
+  getCollectionTemplates,
   getSection,
   getField,
   getFieldValue,
   getCardJsonData,
+  normalizeKey,
+  formatCollectionName,
 } from "@/utils/metadata";
 
 interface AboutProps {
   onNavigate?: (page: string, id?: string) => void;
 }
 
-// Exact 8 collection dots matching the existing UI
-const DEFAULT_COLLECTION_DOTS = [
-  { id: "hybrid-lam", color: "#B58773", name: "Hybrid Lam" },
-  { id: "versace-6h", color: "#4C513A", name: "Versace 6H" },
-  { id: "imazica", color: "#31ABA9", name: "Imazica" },
-  { id: "jutex", color: "#8B6D45", name: "Jutex" },
-  { id: "cork-versace", color: "#A03120", name: "Cork Versace" },
-  { id: "sofitek-panels", color: "#2B2E3B", name: "Sofitek Panels" },
-  { id: "ubuntu", color: "#F6E7D2", name: "Ubuntu" },
-  { id: "fluted-acrylic", color: "#0A1070", name: "Fluted Acrylic" },
-];
+// Collection background colours matching the Home page logic
+const COLLECTION_BACKGROUND_MAP: Record<string, string> = {
+  green: "linear-gradient(135deg, #00754B, #003F2D)",
+  blue: "linear-gradient(135deg, #1A2490, #07126E)",
+  olive: "linear-gradient(135deg, #4C513A, #2B2F20)",
+  teal: "linear-gradient(135deg, #1F8582, #0F5B63)",
+  brown: "linear-gradient(135deg, #6B5232, #33271A)",
+  red: "linear-gradient(135deg, #8E2A15, #4D1609)",
+  rust: "linear-gradient(135deg, #8E2A15, #4D1609)",
+  charcoal: "linear-gradient(135deg, #2C2F3B, #14161F)",
+  slate: "linear-gradient(135deg, #2C2F3B, #14161F)",
+  dark: "linear-gradient(135deg, #2C2F3B, #14161F)",
+  beige: "linear-gradient(135deg, #8E7A68, #4A3E34)",
+  cream: "linear-gradient(135deg, #8E7A68, #4A3E34)",
+  warm: "linear-gradient(135deg, #9A6A58, #3B5B5F)",
+};
+
+// Resolve the collection background for the colour dot
+function getCollectionDotStyle(
+  background?: string,
+  fallback?: string,
+): React.CSSProperties {
+  const value = background?.trim() || fallback || "#2B3E46";
+  const resolved = COLLECTION_BACKGROUND_MAP[value.toLowerCase()] || value;
+
+  if (
+    resolved.startsWith("http://") ||
+    resolved.startsWith("https://") ||
+    resolved.startsWith("/")
+  ) {
+    return {
+      backgroundImage: `url("${resolved}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  }
+
+  return {
+    background: resolved,
+  };
+}
 
 export default function About({ onNavigate }: AboutProps) {
-  // 1. Metadata State & Fetching
+  // 1. About Metadata State & Fetching
   const [metadata, setMetadata] = useState<MetadataValues | null>(null);
 
   useEffect(() => {
@@ -51,6 +88,83 @@ export default function About({ onNavigate }: AboutProps) {
       isMounted = false;
     };
   }, []);
+
+  // 2. Dynamic Collection State & Fetching
+  const [collectionTemplates, setCollectionTemplates] = useState<WebTemplate[]>([]);
+  const [collectionsLoaded, setCollectionsLoaded] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadCollections() {
+      try {
+        const allTemplates = await fetchAllMetadataTemplates();
+
+        if (!isMounted) return;
+
+        setCollectionTemplates(getCollectionTemplates(allTemplates));
+      } catch (error) {
+        console.error("Failed to load collections for About page:", error);
+      } finally {
+        if (isMounted) {
+          setCollectionsLoaded(true);
+        }
+      }
+    }
+
+    loadCollections();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Build collection dots from actual collection metadata
+  const collectionDots = useMemo(() => {
+    return collectionTemplates
+      .filter((record) => Boolean(record.metadataKey?.trim()))
+      .map((record) => {
+        const key = record.metadataKey.trim();
+        const hoverSection = getSection(record.metadataValues, "hover");
+        const heroSection = getSection(
+          record.metadataValues,
+          "hero",
+          "collection_hero",
+        );
+
+        const fallback = defaultCollections.find(
+          (item) => normalizeKey(item.id) === normalizeKey(key),
+        );
+
+        const name =
+          getFieldValue(heroSection, "heading", "title", "name") ||
+          getFieldValue(hoverSection, "heading", "title", "name") ||
+          fallback?.name ||
+          formatCollectionName(key);
+
+        const background = getFieldValue(
+          heroSection,
+          "background",
+          "bg_gradient",
+          "gradient",
+        );
+
+        return {
+          id: key,
+          name,
+          style: getCollectionDotStyle(
+            background,
+            fallback?.bgGradient,
+          ),
+        };
+      });
+  }, [collectionTemplates]);
+
+  // Dynamic collection count
+  const dynamicCollectionCount = collectionsLoaded
+    ? String(collectionDots.length)
+    : null;
+
   // SEO Metadata
   useEffect(() => {
     if (!metadata) return;
@@ -76,7 +190,8 @@ export default function About({ onNavigate }: AboutProps) {
 
     metaTag.setAttribute("content", metaDescription);
   }, [metadata]);
-  // 2. About Hero
+
+  // 3. About Hero
   const heroSection = useMemo(
     () => getSection(metadata, "about_hero"),
     [metadata],
@@ -84,6 +199,7 @@ export default function About({ onNavigate }: AboutProps) {
 
   const heroImage =
     getFieldValue(heroSection, "hero_image") || "/img/hl-cafe.jpg";
+
   const heroAlt = getFieldValue(heroSection, "alt") || "";
 
   const heroTitle =
@@ -99,7 +215,8 @@ export default function About({ onNavigate }: AboutProps) {
   const heroBtn2Text =
     getFieldValue(heroSection, "secondary_button_text") ||
     "Explore collections";
-  // 3. About Intro
+
+  // 4. About Intro
   const introSection = useMemo(
     () => getSection(metadata, "about_intro"),
     [metadata],
@@ -111,7 +228,8 @@ export default function About({ onNavigate }: AboutProps) {
   const introDescription =
     getFieldValue(introSection, "intro_description") ||
     "Born in the heart of Andhra Pradesh in 1993, Premier has grown with one belief: quality should never be compromised, no matter the budget.";
-  // 4. Highlights / Bento
+
+  // 5. Highlights / Bento
   const highlightSection = useMemo(
     () => getSection(metadata, "highlight"),
     [metadata],
@@ -133,6 +251,7 @@ export default function About({ onNavigate }: AboutProps) {
 
   const bcardTeamImage =
     getFieldValue(highlightSection, "card_2_image") || "/img/team.jpg";
+
   const bcardTeamAlt =
     getFieldValue(highlightSection, "card_2_alt", "alt") ||
     "Premier team member in uniform";
@@ -158,8 +277,10 @@ export default function About({ onNavigate }: AboutProps) {
 
   const diffImage = getFieldValue(diffSection, "image") || "/img/veneers.jpg";
   const diffAlt = getFieldValue(diffSection, "alt") || "Fan of layered wood veneers";
+
   const diffHeading =
     getFieldValue(diffSection, "heading") || "What makes us different";
+
   const diffDesc =
     getFieldValue(diffSection, "description") ||
     "Premier offers a rare combination of superior quality, contemporary design and affordability.";
@@ -169,10 +290,14 @@ export default function About({ onNavigate }: AboutProps) {
     () => getSection(metadata, "where_we_are_headed"),
     [metadata],
   );
+
   const headedImage = getFieldValue(headedSection, "image") || "/img/craft.jpg";
-  const headedAlt = getFieldValue(headedSection, "alt") || "Craftsman holding a Premier board";
+  const headedAlt =
+    getFieldValue(headedSection, "alt") || "Craftsman holding a Premier board";
+
   const headedHeading =
     getFieldValue(headedSection, "heading") || "Where we are headed";
+
   const headedDesc =
     getFieldValue(headedSection, "description") ||
     "Our goal is to become one of India’s most trusted and recognisable plywood and laminate brands.";
@@ -182,19 +307,24 @@ export default function About({ onNavigate }: AboutProps) {
     () => getSection(metadata, "what_we_stand_for"),
     [metadata],
   );
+
   const standHeading =
     getFieldValue(standSection, "heading") || "What we stand for";
+
   const standLede =
     getFieldValue(standSection, "description") ||
     "The attributes behind every product.";
+
   const standField = useMemo(
     () => getField(standSection, "items"),
     [standSection],
   );
+
   const standCardData = useMemo(
     () => getCardJsonData<Record<string, string>>(standField),
     [standField],
   );
+
   const attributesData = useMemo(() => {
     if (standCardData && standCardData.length > 0) {
       return standCardData.map((item, index) => ({
@@ -202,6 +332,7 @@ export default function About({ onNavigate }: AboutProps) {
         desc: item.description || "",
       }));
     }
+
     return [
       {
         title: "Reliable",
@@ -239,7 +370,10 @@ export default function About({ onNavigate }: AboutProps) {
   }, [standCardData]);
 
   // 9. Quote
-  const quoteSection = useMemo(() => getSection(metadata, "quote"), [metadata]);
+  const quoteSection = useMemo(
+    () => getSection(metadata, "quote"),
+    [metadata],
+  );
 
   const quoteText =
     getFieldValue(quoteSection, "quote") ||
@@ -247,7 +381,7 @@ export default function About({ onNavigate }: AboutProps) {
 
   return (
     <main>
-      {/* =====1. HERO======== */}
+      {/*1. HERO*/}
       <section className="abp-hero">
         <div className="wrap">
           <div className="abp-banner">
@@ -303,8 +437,7 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============ 2. INTRO============ */}
-         
+      {/* 2. INTRO */}
       <section className="sec-tight">
         <div className="wrap abp-intro">
           <div>
@@ -315,7 +448,7 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============ 3. HIGHLIGHTS / BENTO============ */}
+      {/* 3. HIGHLIGHTS / BENTO*/}
       <section
         className="sec-tight"
         style={{
@@ -331,7 +464,11 @@ export default function About({ onNavigate }: AboutProps) {
                   <img
                     src={bcardIcon}
                     alt={bcardIconAlt}
-                    style={{ width: "24px", height: "24px", objectFit: "contain" }}
+                    style={{
+                      width: "24px",
+                      height: "24px",
+                      objectFit: "contain",
+                    }}
                   />
                 ) : (
                   <ShieldCheck className="icon" aria-hidden="true" />
@@ -355,30 +492,33 @@ export default function About({ onNavigate }: AboutProps) {
               <span className="pill">{bcardTeamPill}</span>
             </div>
 
-            {/* Card 3 */}
+            {/* Card 3 - Dynamic Collections */}
             <div className="bcard stat">
               <div>
-                <div className="big">{bcardStatBig}</div>
+                <div className="big">
+                  {dynamicCollectionCount ?? bcardStatBig}
+                </div>
 
                 <h3>{bcardStatTitle}</h3>
 
                 <p>{bcardStatDesc}</p>
               </div>
+
               <div className="dots8">
-                {DEFAULT_COLLECTION_DOTS.map((item) => (
+                {collectionDots.map((item) => (
                   <a
                     key={item.id}
                     href={`/collections/${encodeURIComponent(item.id)}`}
                     style={
                       {
-                        "--c": item.color,
+                        "--c": item.style.background || "#2B3E46",
+                        ...item.style,
                       } as React.CSSProperties
                     }
                     title={item.name}
-                    aria-label={item.name}
+                    aria-label={`Explore ${item.name} collection`}
                     onClick={(e) => {
                       e.preventDefault();
-
                       onNavigate?.("collection", item.id);
                     }}
                   />
@@ -389,10 +529,10 @@ export default function About({ onNavigate }: AboutProps) {
         </div>
       </section>
 
-      {/* ============4. STATISTICS ============ */}
+      {/* 4. STATISTICS */}
       <Statistics variant="about" />
 
-      {/* ============5. WHAT MAKES US DIFFERENT============ */}
+      {/* 5. WHAT MAKES US DIFFERENT*/}
       <section
         className="sec"
         style={{
@@ -407,6 +547,7 @@ export default function About({ onNavigate }: AboutProps) {
               loading="lazy"
             />
           </div>
+
           <div className="split-copy">
             <h2 className="t-l">{diffHeading}</h2>
 
@@ -414,7 +555,8 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-      {/* ============6. WHERE WE ARE HEADED============ */}
+
+      {/* 6. WHERE WE ARE HEADED*/}
       <section className="sec">
         <div className="wrap split">
           <div className="split-media arch-top">
@@ -424,6 +566,7 @@ export default function About({ onNavigate }: AboutProps) {
               loading="lazy"
             />
           </div>
+
           <div className="split-copy">
             <h2 className="t-l">{headedHeading}</h2>
 
@@ -431,7 +574,8 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-      {/* ============7. WHAT WE STAND FOR============ */}
+
+      {/* 7. WHAT WE STAND FOR*/}
       <section className="sec">
         <div className="wrap">
           <div className="shead">
@@ -451,13 +595,15 @@ export default function About({ onNavigate }: AboutProps) {
           </div>
         </div>
       </section>
-      {/* ============8. QUOTE============ */}
+
+      {/* 8. QUOTE*/}
       <section className="quote sec">
         <div className="wrap">
           <p style={{ whiteSpace: "pre-line" }}>{quoteText}</p>
         </div>
       </section>
-      {/* ============9. CTA============ */}
+
+      {/* 9. CTA*/}
       <CTA onNavigate={onNavigate} />
     </main>
   );

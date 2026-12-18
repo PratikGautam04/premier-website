@@ -36,7 +36,10 @@ interface HomeProps {
   collectionTemplates?: WebTemplate[];
 }
 
-export default function Home({ onNavigate, collectionTemplates = [] }: HomeProps) {
+export default function Home({
+  onNavigate,
+  collectionTemplates = [],
+}: HomeProps) {
   // -----------------------------------------------------------------
   // 1. Metadata State & Fetching
   // -----------------------------------------------------------------
@@ -58,8 +61,12 @@ export default function Home({ onNavigate, collectionTemplates = [] }: HomeProps
 
   // SEO metadata synchronization
   useEffect(() => {
-    const seoSection = metadata ? getSection(metadata, "seo_metadata", "seo") : undefined;
-    const metaTitle = getFieldValue(seoSection, "meta_title", "title", "page_title") || "Premier Laminates";
+    const seoSection = metadata
+      ? getSection(metadata, "seo_metadata", "seo")
+      : undefined;
+    const metaTitle =
+      getFieldValue(seoSection, "meta_title", "title", "page_title") ||
+      "Premier Laminates";
     const metaDesc =
       getFieldValue(seoSection, "meta_description", "description") ||
       "Premier makes premium laminate collections for homes and commercial spaces: Hybrid Lam, Versace 6H, Imazica, Jutex, Cork Versace, Sofitek Panels, Ubuntu and Fluted Acrylic.";
@@ -103,9 +110,14 @@ export default function Home({ onNavigate, collectionTemplates = [] }: HomeProps
   // -----------------------------------------------------------------
   const heroSection = useMemo(
     () => getSection(metadata, "hero", "hero_section"),
-    [metadata]
+    [metadata],
   );
-  const rawHeroTitle = getFieldValue(heroSection, "hero_title", "title", "heading");
+  const rawHeroTitle = getFieldValue(
+    heroSection,
+    "hero_title",
+    "title",
+    "heading",
+  );
   const heroWords = useMemo(() => {
     if (rawHeroTitle && rawHeroTitle.trim().length > 0) {
       const words = rawHeroTitle.trim().split(/\s+/);
@@ -125,13 +137,34 @@ export default function Home({ onNavigate, collectionTemplates = [] }: HomeProps
   }, [rawHeroTitle]);
 
   const heroLede =
-    getFieldValue(heroSection, "hero_description", "description", "subtitle", "lede") ||
+    getFieldValue(
+      heroSection,
+      "hero_description",
+      "description",
+      "subtitle",
+      "lede",
+    ) ||
     "A grandeur of collection is ready to be explored with unmatched innovation for your premium residence and commercial spaces.";
 
-  const heroBtn1 = {text:getFieldValue(heroSection,"primary_button_text") || "Explore collections",link: "#collections",};
-const heroBtn2 = {text:getFieldValue( heroSection,"secondary_button_text") || "Download catalogue",link: "catalogue",};
+  const heroBtn1 = {
+    text:
+      getFieldValue(heroSection, "primary_button_text") ||
+      "Explore collections",
+    link: "#collections",
+  };
+  const heroBtn2 = {
+    text:
+      getFieldValue(heroSection, "secondary_button_text") ||
+      "Download catalogue",
+    link: "catalogue",
+  };
 
-  const heroBgField = getField(heroSection, "background_images", "images", "backgrounds");
+  const heroBgField = getField(
+    heroSection,
+    "background_images",
+    "images",
+    "backgrounds",
+  );
   const heroBgCards = getCardJsonData<Record<string, string>>(heroBgField);
 
   const heroImages = useMemo(() => {
@@ -140,16 +173,18 @@ const heroBtn2 = {text:getFieldValue( heroSection,"secondary_button_text") || "D
         .filter((c) => c.image)
         .map((c) => ({ src: c.image, alt: c.alt || "" }));
       if (parsed.length > 0) {
-        return [
-          parsed[0],
-          parsed[1] || parsed[0],
-          parsed[2] || parsed[0],
-        ];
+        return [parsed[0], parsed[1] || parsed[0], parsed[2] || parsed[0]];
       }
     }
-    const img1 = getFieldValue(heroSection, "image_1", "hero_image_1", "image") || "/img/interior.jpg";
-    const img2 = getFieldValue(heroSection, "image_2", "hero_image_2") || "/img/livingroom.jpg";
-    const img3 = getFieldValue(heroSection, "image_3", "hero_image_3") || "/img/hl-cafe.jpg";
+    const img1 =
+      getFieldValue(heroSection, "image_1", "hero_image_1", "image") ||
+      "/img/interior.jpg";
+    const img2 =
+      getFieldValue(heroSection, "image_2", "hero_image_2") ||
+      "/img/livingroom.jpg";
+    const img3 =
+      getFieldValue(heroSection, "image_3", "hero_image_3") ||
+      "/img/hl-cafe.jpg";
     return [
       { src: img1, alt: "" },
       { src: img2, alt: "" },
@@ -158,23 +193,27 @@ const heroBtn2 = {text:getFieldValue( heroSection,"secondary_button_text") || "D
   }, [heroSection, heroBgCards]);
 
   const heroBadgesField = getField(heroSection, "badges");
-const heroBadgesData = getCardJsonData<Record<string, string>>(heroBadgesField);
+  const heroBadgesData =
+    getCardJsonData<Record<string, string>>(heroBadgesField);
 
-const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 0) {return heroBadgesData.map((item) => item.text || "").filter(Boolean);}
-  return [
-    "Excellent Designs",
-    "Reliable Quality",
-    "Supportive Team",
-    "Pan India Presence",
-  ];
-}, [heroBadgesData]);
+  const heroBadges = useMemo(() => {
+    if (heroBadgesData && heroBadgesData.length > 0) {
+      return heroBadgesData.map((item) => item.text || "").filter(Boolean);
+    }
+    return [
+      "Excellent Designs",
+      "Reliable Quality",
+      "Supportive Team",
+      "Pan India Presence",
+    ];
+  }, [heroBadgesData]);
 
   // -----------------------------------------------------------------
   // 5. About Section Data (Metadata + Fallbacks)
   // -----------------------------------------------------------------
   const aboutSection = useMemo(
     () => getSection(metadata, "about", "about_section", "about_us"),
-    [metadata]
+    [metadata],
   );
   const aboutEyebrow =
     getFieldValue(aboutSection, "eyebrow", "section_label", "label") ||
@@ -183,7 +222,12 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
     getFieldValue(aboutSection, "heading", "title", "about_title") ||
     "Strength, style and reliability in every sheet.";
   const aboutDesc1 =
-    getFieldValue(aboutSection, "description_1", "description", "paragraph_1") ||
+    getFieldValue(
+      aboutSection,
+      "description_1",
+      "description",
+      "paragraph_1",
+    ) ||
     "At Premier, we believe every home and space deserves a foundation built on strength, style and reliability. Quality should never be compromised, no matter the budget.";
   const aboutDesc2 =
     getFieldValue(aboutSection, "description_2", "paragraph_2") ||
@@ -191,15 +235,21 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
   const aboutBtn = parseButtonValue(
     getFieldValue(aboutSection, "about_button_text", "button", "cta_button"),
     "About Premier",
-    "about"
+    "about",
   );
 
   const aboutCatalogueButtonText =
     getFieldValue(aboutSection, "catalogue_button_text", "catalogue_button") ||
     "View catalogue";
 
-  const aboutCardsField = getField(aboutSection, "cards", "items", "about_cards");
-  const aboutCardsData = getCardJsonData<Record<string, string>>(aboutCardsField);
+  const aboutCardsField = getField(
+    aboutSection,
+    "cards",
+    "items",
+    "about_cards",
+  );
+  const aboutCardsData =
+    getCardJsonData<Record<string, string>>(aboutCardsField);
 
   const defaultAboutCards = useMemo(
     () => [
@@ -227,7 +277,7 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
           "Consistently high-quality products, and every commitment honoured.",
       },
     ],
-    []
+    [],
   );
 
   const aboutCards = useMemo(() => {
@@ -248,11 +298,18 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
   // 6. Collections (Exquisite Collection sequence) - Dynamic Count
   // -----------------------------------------------------------------
   const collectionsSection = useMemo(
-    () => getSection(metadata, "collections", "exquisite_collections", "collection_section"),
-    [metadata]
+    () =>
+      getSection(
+        metadata,
+        "collections",
+        "exquisite_collections",
+        "collection_section",
+      ),
+    [metadata],
   );
   const collectionsHeading =
-    getFieldValue(collectionsSection, "heading", "title") || "Our Exquisite Collection";
+    getFieldValue(collectionsSection, "heading", "title") ||
+    "Our Exquisite Collection";
 
   // Predefined background/color mapping for metadata values
   const COLLECTION_BACKGROUND_MAP: Record<string, string> = useMemo(
@@ -271,10 +328,13 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
       cream: "linear-gradient(135deg, #8E7A68, #4A3E34)",
       warm: "linear-gradient(135deg, #9A6A58, #3B5B5F)",
     }),
-    []
+    [],
   );
 
-  const resolveBackground = (bgValue?: string, fallback = "linear-gradient(135deg, #9A6A58, #3B5B5F)"): string => {
+  const resolveBackground = (
+    bgValue?: string,
+    fallback = "linear-gradient(135deg, #9A6A58, #3B5B5F)",
+  ): string => {
     if (!bgValue || typeof bgValue !== "string" || !bgValue.trim()) {
       return fallback;
     }
@@ -321,14 +381,14 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
           const heroSection = getSection(mv, "hero", "collection_hero");
 
           const base = defaultCollections.find(
-            (c) => normalizeKey(c.id) === normalizeKey(key)
+            (c) => normalizeKey(c.id) === normalizeKey(key),
           );
 
           const rawBg = getFieldValue(
             heroSection,
             "background",
             "bg_gradient",
-            "gradient"
+            "gradient",
           );
 
           const name =
@@ -351,7 +411,12 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
 
           const coverImage =
             getFieldValue(heroSection, "image", "cover_image", "cover") ||
-            getFieldValue(hoverSection, "image", "cover_image", "hover_image") ||
+            getFieldValue(
+              hoverSection,
+              "image",
+              "cover_image",
+              "hover_image",
+            ) ||
             base?.coverImage ||
             "/img/cover-hybrid-lam.jpg";
 
@@ -369,13 +434,18 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
             coverAlt,
             bgGradient: resolveBackground(
               rawBg,
-              base?.bgGradient || "linear-gradient(135deg, #2B3E46, #1A242B)"
+              base?.bgGradient || "linear-gradient(135deg, #2B3E46, #1A242B)",
             ),
             cataloguePdf:
               getFieldValue(heroSection, "catalogue_pdf", "pdf") ||
               base?.cataloguePdf ||
               "#",
-            swatches: base?.swatches || ["#2B3E46", "#8F6449", "#D3C2AE", "#5B757E"],
+            swatches: base?.swatches || [
+              "#2B3E46",
+              "#8F6449",
+              "#D3C2AE",
+              "#5B757E",
+            ],
             feats: base?.feats || [],
             aboutTitle: `About ${name}`,
             aboutParagraphs: base?.aboutParagraphs || [],
@@ -397,7 +467,7 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
   // -----------------------------------------------------------------
   const latestSection = useMemo(
     () => getSection(metadata, "latest_collections", "latest", "new_arrivals"),
-    [metadata]
+    [metadata],
   );
   const latestHeading =
     getFieldValue(latestSection, "heading", "title") || "Latest collections";
@@ -410,9 +480,10 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
     "items",
     "collections",
     "collection_list",
-    "cards"
+    "cards",
   );
-  const latestItemsData = getCardJsonData<Record<string, string>>(latestItemsField);
+  const latestItemsData =
+    getCardJsonData<Record<string, string>>(latestItemsField);
 
   const defaultLatestItems = useMemo(
     () => [
@@ -455,13 +526,8 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
         collectionId: "imazica",
       },
     ],
-    []
+    [],
   );
-
-  const cataloguePaths: Record<string, string> = {
-    "versace-6h": "/catalogue/premier-versace-6h-catalogue.pdf",
-    imazica: "/catalogue/premier-imazica-catalogue.pdf",
-  };
 
   const latestItems = useMemo(() => {
     if (latestItemsData && latestItemsData.length > 0) {
@@ -470,7 +536,7 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
         const matchedTemplate = collectionTemplates.find(
           (t) =>
             normalizeKey(t.metadataKey) === normalizeKey(rawId) ||
-            normalizeKey(t.metadataKey) === normalizeKey(item.name)
+            normalizeKey(t.metadataKey) === normalizeKey(item.name),
         );
         const resolvedId = matchedTemplate?.metadataKey || rawId;
 
@@ -489,9 +555,13 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
             .map((feature) => feature.trim())
             .filter(Boolean),
           collectionButtonText:
-            item.collection_button_text || item.collectionButtonText || "Explore collection",
+            item.collection_button_text ||
+            item.collectionButtonText ||
+            "Explore collection",
           catalogueButtonText:
-            item.catalogue_button_text || item.catalogueButtonText || "View catalogue",
+            item.catalogue_button_text ||
+            item.catalogueButtonText ||
+            "View catalogue",
           collectionId: resolvedId,
         };
       });
@@ -503,13 +573,20 @@ const heroBadges = useMemo(() => {if (heroBadgesData && heroBadgesData.length > 
   // -----------------------------------------------------------------
   // 8. Why Premier (6-card sequence) - Dynamic Count
   // -----------------------------------------------------------------
-  const whySection = useMemo(() => getSection(metadata, "why_premier"),[metadata]);
-const whyEyebrow =getFieldValue(whySection, "eyebrow") || "WHY PREMIER";
-const whyHeading =getFieldValue(whySection, "heading") || "Why people choose Premier";
-const whySubtitle =getFieldValue(whySection, "description") ||"Six things we hold ourselves to, in every collection we make.";
-const whyButtonText =getFieldValue(whySection, "button_text") || "Explore collections";
-const whyCardsField = getField(whySection, "items");
-const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
+  const whySection = useMemo(
+    () => getSection(metadata, "why_premier"),
+    [metadata],
+  );
+  const whyEyebrow = getFieldValue(whySection, "eyebrow") || "WHY PREMIER";
+  const whyHeading =
+    getFieldValue(whySection, "heading") || "Why people choose Premier";
+  const whySubtitle =
+    getFieldValue(whySection, "description") ||
+    "Six things we hold ourselves to, in every collection we make.";
+  const whyButtonText =
+    getFieldValue(whySection, "button_text") || "Explore collections";
+  const whyCardsField = getField(whySection, "items");
+  const whyCardsData = getCardJsonData<Record<string, string>>(whyCardsField);
 
   const defaultWhyTabs = useMemo(
     () => [
@@ -568,7 +645,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
         icon: <Award className="icon" aria-hidden="true" />,
       },
     ],
-    []
+    [],
   );
 
   const dynamicWhyTabs = useMemo(() => {
@@ -600,7 +677,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
   // -----------------------------------------------------------------
   const gallerySection = useMemo(
     () => getSection(metadata, "gallery", "gallery_section", "spaces"),
-    [metadata]
+    [metadata],
   );
   const galleryHeading =
     getFieldValue(gallerySection, "heading", "title") || "Premier in spaces";
@@ -613,9 +690,10 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
     "images",
     "items",
     "gallery_images",
-    "cards"
+    "cards",
   );
-  const galleryImagesData = getCardJsonData<Record<string, string>>(galleryImagesField);
+  const galleryImagesData =
+    getCardJsonData<Record<string, string>>(galleryImagesField);
 
   const defaultGalleryImages = useMemo(
     () => [
@@ -638,7 +716,7 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
       "/img/hl-nursery.jpg",
       "/img/v6h-salon-a.jpg",
     ],
-    []
+    [],
   );
 
   const galleryImages = useMemo(() => {
@@ -694,12 +772,18 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
   return (
     <>
       {/* Scroll-driven animation controller for Exquisite Collections and Why Premier */}
-      <HomeScrollAnimation key={`${dynamicCollections.length}-${dynamicWhyTabs.length}`} />
+      <HomeScrollAnimation
+        key={`${dynamicCollections.length}-${dynamicWhyTabs.length}`}
+      />
 
       {/* 1. HERO SECTION */}
       <section className="hero2" id="top">
         <div className="hero2-bg" aria-hidden="true">
-          <img src={heroImages[0].src} alt={heroImages[0].alt} fetchPriority="high" />
+          <img
+            src={heroImages[0].src}
+            alt={heroImages[0].alt}
+            fetchPriority="high"
+          />
           <img src={heroImages[1].src} alt={heroImages[1].alt} />
           <img src={heroImages[2].src} alt={heroImages[2].alt} />
         </div>
@@ -736,7 +820,11 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
             <button
               className="btn btn-glass"
               type="button"
-              onClick={() => onNavigate?.(heroBtn2.link === "#" ? "catalogue" : heroBtn2.link)}
+              onClick={() =>
+                onNavigate?.(
+                  heroBtn2.link === "#" ? "catalogue" : heroBtn2.link,
+                )
+              }
             >
               {heroBtn2.text}{" "}
               <span className="ci">
@@ -773,9 +861,12 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
               <button
                 className="btn btn-sapphire"
                 type="button"
-                onClick={() => onNavigate?.(aboutBtn.link === "#" ? "about" : aboutBtn.link)}
+                onClick={() =>
+                  onNavigate?.(aboutBtn.link === "#" ? "about" : aboutBtn.link)
+                }
               >
-                {aboutBtn.text} <ArrowRight className="icon" aria-hidden="true" />
+                {aboutBtn.text}{" "}
+                <ArrowRight className="icon" aria-hidden="true" />
               </button>
               <button
                 className="btn btn-ghost dk"
@@ -790,21 +881,22 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
 
           <div className="abt2-cards">
             {aboutCards.map((card, index) => {
-              const AboutIcon = [ShieldCheck, Palette, BadgeCheck][index] || ShieldCheck;
+              const AboutIcon =
+                [ShieldCheck, Palette, BadgeCheck][index] || ShieldCheck;
 
               return (
                 <article className="acard" key={`${card.title}-${index}`}>
-                  <img
-                    src={card.image}
-                    alt={card.alt}
-                    loading="lazy"
-                  />
+                  <img src={card.image} alt={card.alt} loading="lazy" />
                   <div className="ic">
                     {card.icon ? (
                       <img
                         src={card.icon}
                         alt={card.alt || ""}
-                        style={{ width: "22px", height: "22px", objectFit: "contain" }}
+                        style={{
+                          width: "22px",
+                          height: "22px",
+                          objectFit: "contain",
+                        }}
                       />
                     ) : (
                       <AboutIcon className="icon" aria-hidden="true" />
@@ -862,7 +954,8 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                           type="button"
                           onClick={() => onNavigate?.("collection", item.id)}
                         >
-                          Explore collection <ArrowRight className="icon" aria-hidden="true" />
+                          Explore collection{" "}
+                          <ArrowRight className="icon" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -878,7 +971,10 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                           <span className="bk">
                             <img
                               src={item.coverImage}
-                              alt={(item as { coverAlt?: string }).coverAlt || `Premier ${item.name} collection cover`}
+                              alt={
+                                (item as { coverAlt?: string }).coverAlt ||
+                                `Premier ${item.name} collection cover`
+                              }
                             />
                           </span>
                         </span>
@@ -913,7 +1009,10 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
           </div>
 
           {latestItems.map((item, idx) => (
-            <article className={`lc-row ${idx % 2 === 1 ? "flip" : ""}`} key={item.id}>
+            <article
+              className={`lc-row ${idx % 2 === 1 ? "flip" : ""}`}
+              key={item.id}
+            >
               <button
                 className="lc-media"
                 type="button"
@@ -962,7 +1061,9 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                 {item.features.length > 0 && (
                   <ul className="lc-pills">
                     {item.features.map((feature, featureIndex) => (
-                      <li key={`${item.id}-feature-${featureIndex}`}>{feature}</li>
+                      <li key={`${item.id}-feature-${featureIndex}`}>
+                        {feature}
+                      </li>
                     ))}
                   </ul>
                 )}
@@ -979,18 +1080,15 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                     <ArrowRight className="icon" aria-hidden="true" />
                   </button>
 
-                  {(cataloguePaths[item.id] || "/catalogue") && (
-                    <a
-                      className="btn btn-ghost dk"
-                      style={{ color: "var(--sapphire)" }}
-                      href={cataloguePaths[item.id] || "/catalogue"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Eye className="icon eye" aria-hidden="true" />
-                      {item.catalogueButtonText}
-                    </a>
-                  )}
+                  <button
+                    className="btn btn-ghost dk"
+                    type="button"
+                    style={{ color: "var(--sapphire)" }}
+                    onClick={() => onNavigate?.("catalogue")}
+                  >
+                    <Eye className="icon eye" aria-hidden="true" />
+                    {item.catalogueButtonText}
+                  </button>
                 </div>
               </div>
             </article>
@@ -1008,20 +1106,18 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
             <div className="wrap">
               <div className="why-head">
                 <div>
-                    <span className="eyebrow">{whyEyebrow}</span>
-                              <h2>
-                                {whyHeading}
-                              </h2>
-                            </div>
-                            <div className="why-r">
-                              <p className="lede">{whySubtitle}</p>
+                  <span className="eyebrow">{whyEyebrow}</span>
+                  <h2>{whyHeading}</h2>
+                </div>
+                <div className="why-r">
+                  <p className="lede">{whySubtitle}</p>
 
-                              <a className="btn btn-sapphire" href="#collections">
-                                {whyButtonText}
-                                <ArrowRight className="icon" aria-hidden="true" />
-                              </a>
-                            </div>
-                                 </div>
+                  <a className="btn btn-sapphire" href="#collections">
+                    {whyButtonText}
+                    <ArrowRight className="icon" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
 
               <div className="acc">
                 {dynamicWhyTabs.map((tab, idx) => (
@@ -1044,7 +1140,11 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
                           <img
                             src={tab.iconImage}
                             alt={tab.alt || ""}
-                            style={{ width: "22px", height: "22px", objectFit: "contain" }}
+                            style={{
+                              width: "22px",
+                              height: "22px",
+                              objectFit: "contain",
+                            }}
                           />
                         ) : (
                           tab.icon
@@ -1076,7 +1176,9 @@ const whyCardsData =getCardJsonData<Record<string, string>>(whyCardsField);
               <div className="g3-track">
                 {[...row, ...row].map((item, imageIndex) => {
                   const size =
-                    gallerySizePresets[rowIndex][imageIndex % gallerySizePresets[rowIndex].length];
+                    gallerySizePresets[rowIndex][
+                      imageIndex % gallerySizePresets[rowIndex].length
+                    ];
 
                   return (
                     <figure key={`${rowIndex}-${imageIndex}`}>

@@ -193,8 +193,8 @@ export default function Catalog({ onNavigate }: CatalogProps) {
       <section className="sec-tight">
         <div className="wrap">
           <div className="cgrid">
-            {cataloguesData.map((item) => (
-              <article className="ccard" key={item.id}>
+           {cataloguesData.map((item, index) => (
+              <article className="ccard" key={`${item.id}-${index}`}>
                 <div
                   className="book"
                   onPointerMove={handlePointerMove}

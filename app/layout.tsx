@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 import { SITE_CONFIG } from "@/config/site";
+import AIChatbotButton from "@/components/AIChatbotButton";
 import { collections as defaultCollections } from "@/data/collections";
 import {
   fetchAllMetadataTemplates,
@@ -30,23 +31,24 @@ function extractCollectionIdFromHeaders(hdrs: Headers): string | null {
   for (const raw of pathCandidates) {
     if (!raw) continue;
     const pathname = raw.split("?")[0].replace(/^\/|\/$/g, "");
+
     if (pathname.startsWith("collections/")) {
       return decodeURIComponent(pathname.slice("collections/".length));
     }
-    // if (pathname.startsWith("collection-")) {
-    //   return decodeURIComponent(pathname.replace("collection-", ""));
-    // }
   }
 
   const invokeQuery = hdrs.get("x-invoke-query");
+
   if (invokeQuery) {
     try {
       const parsed = JSON.parse(decodeURIComponent(invokeQuery));
+
       if (parsed?.page === "collection" && parsed?.id) {
         return String(parsed.id);
       }
     } catch {
       const params = new URLSearchParams(invokeQuery);
+
       if (params.get("page") === "collection" && params.get("id")) {
         return params.get("id");
       }
@@ -74,10 +76,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const collectionTemplates = getCollectionTemplates(allTemplates);
 
   const matched = collectionTemplates.find(
-    (item) => normalizeKey(item.metadataKey) === normalizeKey(collectionId)
+    (item) => normalizeKey(item.metadataKey) === normalizeKey(collectionId),
   );
+
   const fallback = defaultCollections.find(
-    (c) => normalizeKey(c.id) === normalizeKey(collectionId)
+    (c) => normalizeKey(c.id) === normalizeKey(collectionId),
   );
 
   if (!matched && !fallback && collectionTemplates.length > 0) {
@@ -91,7 +94,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const mv = matched?.metadataValues;
   const seoSection = mv ? getSection(mv, "seo_metadata") : undefined;
-  const heroSection = mv ? getSection(mv, "hero", "collection_hero") : undefined;
+  const heroSection = mv
+    ? getSection(mv, "hero", "collection_hero")
+    : undefined;
   const hoverSection = mv ? getSection(mv, "hover") : undefined;
 
   const name =
@@ -111,6 +116,7 @@ export async function generateMetadata(): Promise<Metadata> {
     DEFAULT_DESCRIPTION;
 
   const canonicalKey = matched?.metadataKey || fallback?.id || collectionId;
+
   const baseUrl = SITE_CONFIG.url.replace(/\/+$/, "");
 
   return {
@@ -144,7 +150,11 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap"
         />
       </head>
-      <body>{children}</body>
+
+      <body>
+        {children}
+        <AIChatbotButton />
+      </body>
     </html>
   );
 }

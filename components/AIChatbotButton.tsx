@@ -11,7 +11,7 @@ export default function AIChatbotButton() {
       title="AI Search"
     >
       <img
-        src="/img/ai-search-icon.png"
+        src="/img/icon.png"
         alt="AI Search"
       />
     </a>

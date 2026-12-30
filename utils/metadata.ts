@@ -1,5 +1,5 @@
 import { MetadataField, CardItem, MetadataValues, WebTemplate } from "../types/metadata";
-import { API_CONFIG } from "../config/api";
+import { API_CONFIG } from "../config/constants";
 
 /* Normalizes a key name for fuzzy matching (removes whitespace, underscores, dashes, and converts to lowercase).*/
 export const normalizeKey = (key?: string): string => {
